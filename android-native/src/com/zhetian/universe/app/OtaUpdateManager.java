@@ -29,7 +29,7 @@ import java.util.zip.ZipInputStream;
  * - 安全护栏：若覆盖安装了更新的 APK（versionCode 变大），自动失效并清理旧热更目录；支持一键恢复内置版本
  */
 public class OtaUpdateManager {
-    public static final String DEFAULT_BASE_URL = "";
+    public static final String DEFAULT_BASE_URL = "https://gaojunlong.github.io/zhetian-universe/ota/";
     private static final String LEGACY_DEFAULT_BASE_URL = "https://ota.00520.cc.cd/";
     private static final String PREFS_NAME = "douluo_ota_prefs";
     private static final String KEY_BASE_URL = "ota_base_url";

@@ -56,10 +56,15 @@ def load_douluo_script_mapping(public_dir: Path) -> tuple[dict[str, str], bytes 
         old_rel = str(sc.get("file") or "").strip().lstrip("./")
         if not old_rel:
             continue
+        # 仅对旧版非 ASCII 根 scripts/NN_xxx.js 做 ASCII 映射；遮天独立版 data/scripts/zNN.js 已为纯 ASCII，保持原路径
+        if not CARD_SCRIPT_RE.match(old_rel):
+            continue
         idx = int(sc.get("index", 0))
         ascii_rel = f"scripts/s{idx:02d}.js"
         rel_to_ascii[old_rel] = ascii_rel
         sc["file"] = ascii_rel
+    if not rel_to_ascii:
+        return {}, None
     rewritten_bytes = (json.dumps(meta, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     return rel_to_ascii, rewritten_bytes
 
@@ -157,12 +162,12 @@ def build_ota(
     bundle_sha = sha256_file(bundle_path)
     bundle_size = bundle_path.stat().st_size
 
-    resolved_apk = apk_path or (ROOT / f"gugu-universe-v{vname}.apk")
+    resolved_apk = apk_path or (ROOT / f"zhetian-universe-v{vname}.apk")
     bundled_apk_name = ""
     apk_sha = ""
     apk_size = 0
     if include_apk and resolved_apk.is_file():
-        bundled_apk_name = f"gugu-universe-v{vname}.apk"
+        bundled_apk_name = f"zhetian-universe-v{vname}.apk"
         dst_apk = out_dir / bundled_apk_name
         if resolved_apk.resolve() != dst_apk.resolve():
             shutil.copy2(resolved_apk, dst_apk)
@@ -179,7 +184,8 @@ def build_ota(
             effective_apk_url = base_apk_url.strip()
         else:
             effective_apk_url = str(
-                ver.get("baseApkUrl") or f"https://ota.00520.cc.cd/gugu-universe-v{effective_apk_ver_name}.apk"
+                ver.get("baseApkUrl")
+                or f"https://github.com/gaojunlong/zhetian-universe/releases/download/v{effective_apk_ver_name}/zhetian-universe-v{effective_apk_ver_name}.apk"
             ).strip()
         apk_size = int(ver.get("baseApkSize") or 0)
 
@@ -192,7 +198,7 @@ def build_ota(
         "apkVersionCode": vcode,
         "apkVersionName": effective_apk_ver_name,
         "apkUrl": effective_apk_url,
-        "notes": notes or f"咕咕宇宙 v{wver} 更新",
+        "notes": notes or f"遮天宇宙 v{wver} 更新",
         "updatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 

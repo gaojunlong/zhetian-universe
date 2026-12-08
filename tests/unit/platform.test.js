@@ -11,7 +11,7 @@ test('platform adapter defaults cleanly to web mode when DouluoAndroid is absent
     assert.equal(platform.shouldBypassServerUploadFallback(), false);
     assert.equal(platform.supportsKeepAlive(), false);
     assert.equal(platform.supportsOta(), false);
-    assert.equal(platform.getOtaStatus().baseUrl, '');
+    assert.equal(platform.getOtaStatus().baseUrl, 'https://gaojunlong.github.io/zhetian-universe/ota/');
     assert.equal(platform.canCheckOta(), false);
     assert.equal(platform.canApplyOta(), false);
     assert.equal(platform.checkOtaUpdate(), false);
@@ -46,7 +46,7 @@ test('platform adapter delegates cleanly to DouluoAndroid bridge when present', 
     assert.equal(platform.getKeepAliveStatus().hasOverlayPermission, true);
     assert.equal(platform.supportsOta(), true);
     assert.equal(platform.getOtaStatus().usingOta, true);
-    assert.equal(platform.getOtaStatus().baseUrl, '');
+    assert.equal(platform.getOtaStatus().baseUrl, 'https://gaojunlong.github.io/zhetian-universe/ota/');
     platform.setGenerationState('done');
     platform.saveFile('a.png', 'image/png', 'AAAA');
     platform.openExternalUrl('https://example.com');

@@ -207,7 +207,7 @@ export function canApplyOta() {
 
 export function getOtaStatus() {
   const defaults = {
-    baseUrl: '',
+    baseUrl: 'https://gaojunlong.github.io/zhetian-universe/ota/',
     builtinVersion: '2.1.6',
     usingOta: false,
   };

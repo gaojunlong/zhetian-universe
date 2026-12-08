@@ -177,12 +177,12 @@ const otaManagerJava = fs.readFileSync(
   path.join(ROOT, 'android-native/src/com/zhetian/universe/app/OtaUpdateManager.java'),
   'utf8'
 );
-if (!otaManagerJava.includes('DEFAULT_BASE_URL = "";')) {
-  errors.push('[ota] OtaUpdateManager.java 独立版默认更新源必须为空字符串，防止误拉原版咕咕宇宙热更覆盖');
+if (!otaManagerJava.includes('DEFAULT_BASE_URL = "https://gaojunlong.github.io/zhetian-universe/ota/";')) {
+  errors.push('[ota] OtaUpdateManager.java 独立版默认更新源必须指向 https://gaojunlong.github.io/zhetian-universe/ota/');
 }
 const platformJs = fs.readFileSync(path.join(ROOT, 'public/core/platform.js'), 'utf8');
-if (platformJs.includes('ota.00520.cc.cd')) {
-  errors.push('[ota] public/core/platform.js 独立版不应指向原版 ota.00520.cc.cd');
+if (!platformJs.includes("baseUrl: 'https://gaojunlong.github.io/zhetian-universe/ota/'") || platformJs.includes('ota.00520.cc.cd')) {
+  errors.push('[ota] public/core/platform.js 独立版默认更新源必须指向 https://gaojunlong.github.io/zhetian-universe/ota/ 且不应指向原版 ota.00520.cc.cd');
 }
 
 // 5. Built-in Zhetian standalone card, 22 SillyTavern bridge scripts, 1,000+ floor & compat architecture guardrails

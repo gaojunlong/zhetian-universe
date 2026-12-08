@@ -19,13 +19,18 @@
   - 快捷栏完整暴露并桥接 **天机道卷 / 剧情窗口 / 头像工坊 / 重新开局 / 重绘楼层**；
   - 手机端默认启用 `zt_ui_prefs_v1` 减动效模式、6 皮肤老 WebView 托底与 6 级 Android 物理返回键栈；
   - 前向跨纪元 MVU 兼容放行（兼容带前缀/后缀的神源/仙源道具与重演楼层重新解析变量）；
-  - 默认关闭原版远程 OTA 源，防止被误覆盖。
+  - 内置专属 GitHub Pages 热更新源（`https://gaojunlong.github.io/zhetian-universe/ota/`），与原版咕咕宇宙完全隔离，防误覆盖。
 
-## 一键云端编译 Android APK（无需本机装 SDK）
+## 下载安装与自动热更新（OTA）
 
-1. 将本目录全部文件上传至你的 GitHub 仓库（公开或私有均可）。
-2. 在 GitHub 仓库顶部进入 **Actions → Build Zhetian Universe Standalone Android APK → Run workflow**。
-3. 等待约 2 分钟后，在页面底部 **Artifacts** 下载签好名的 `zhetian-universe-v1.0.0.apk`，即可直接发给朋友安装。
+- **直接下载 APK**：前往仓库右侧 **[Releases](https://github.com/gaojunlong/zhetian-universe/releases)** 下载最新版 `zhetian-universe-vX.Y.Z.apk` 安装即可。
+- **App 内在线热更新**：后续《遮天宇宙》角色卡或兼容层升级时，**无需卸载重装 APK**，打开 App 会自动弹出更新提示（或在右上角设置中点击「检查热更新」），一键热更新并保留全部本地存档。
+
+### 维护者发版流程（推送即自动发版 + 发 OTA）
+
+1. 更新 `public/data/`（新版角色卡拆包数据）或 `public/compat/` 等前端文件。
+2. 修改 `version.json` 中的 `versionName`（例如 `1.0.0` → `1.0.1`，保留 `baseApkVersionName: "1.0.0"`）。
+3. 提交并 `git push` 到 `main` 分支：GitHub Actions 会自动编译新版 APK 发布到 **Releases**，并同步构建热更新包推送到 `gh-pages` 分支供老版本 APK 在线热更新。
 
 ## 本地电脑预览与工程校验
 

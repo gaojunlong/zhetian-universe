@@ -210,7 +210,7 @@ test('Case 1: Standalone Zhetian Universe registers zhetian_default as sole defa
   const serverJava = fs.readFileSync(path.join(ROOT, 'android-native/src/com/zhetian/universe/app/LocalAssetServer.java'), 'utf-8');
   assert.ok(serverJava.includes('PREFERRED_PORT = 18925;'), 'LocalAssetServer must bind exclusive port 18925');
   const otaJava = fs.readFileSync(path.join(ROOT, 'android-native/src/com/zhetian/universe/app/OtaUpdateManager.java'), 'utf-8');
-  assert.ok(otaJava.includes('DEFAULT_BASE_URL = "";'), 'OtaUpdateManager must default to empty OTA URL');
+  assert.ok(otaJava.includes('DEFAULT_BASE_URL = "https://gaojunlong.github.io/zhetian-universe/ota/";'), 'OtaUpdateManager must point to standalone GitHub Pages OTA URL');
 
   for (const dbName of ['zt_custom_avatars_v1', 'zt_dao_archives_v1', 'zt_local_art_packages_v1']) {
     assert.ok(KNOWN_PLUGIN_IDB_NAMES.includes(dbName), `full-backup KNOWN_PLUGIN_IDB_NAMES must include ${dbName}`);

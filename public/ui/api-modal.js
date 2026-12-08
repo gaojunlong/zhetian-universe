@@ -297,7 +297,7 @@ export function setupApiModal({ runtime, presetEngine }) {
     const urlInput = document.getElementById('cfg-ota-url');
     const badge = document.getElementById('cfg-ota-ver-badge');
     const resetBtn = document.getElementById('btn-ota-reset');
-    if (urlInput && !urlInput.dataset.dirty) urlInput.value = st.baseUrl || '';
+    if (urlInput && !urlInput.dataset.dirty) urlInput.value = st.baseUrl || 'https://gaojunlong.github.io/zhetian-universe/ota/';
     if (badge) {
       badge.textContent = st.usingOta
         ? `底包 v${st.builtinVersion} · 热更 v${st.otaVersion || st.builtinVersion}`
