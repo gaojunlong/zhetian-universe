@@ -23,12 +23,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK 34
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android Build-Tools 34 & Platform 34
+      - name: Ensure Android SDK 34 & Build-Tools 34
         run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
+          fi
           npm install -g terser
 
       - name: Run L1 Lint & L2 Standalone Unit Tests
@@ -37,14 +40,20 @@ jobs:
       - name: Build & Sign Standalone APK (com.zhetian.universe.app)
         run: |
           BT_DIR="$ANDROID_HOME/build-tools/34.0.0"
+          if [ ! -d "$BT_DIR" ]; then
+            BT_DIR="$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)"
+          fi
+          echo "Using build-tools: $BT_DIR"
           export PATH="$BT_DIR:$PATH"
           export AAPT2="$BT_DIR/aapt2"
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
-          if [ -f "$ANDROID_HOME/cmdline-tools/latest/lib/r8.jar" ]; then
-            export R8_JAR="$ANDROID_HOME/cmdline-tools/latest/lib/r8.jar"
-          else
-            export R8_JAR="$BT_DIR/lib/d8.jar"
+          if [ ! -f "$ANDROID_JAR" ]; then
+            ANDROID_JAR="$(ls "$ANDROID_HOME/platforms/"*/android.jar | sort -V | tail -n 1)"
           fi
+          echo "Using android.jar: $ANDROID_JAR"
+          R8_CANDIDATE="$(find "$ANDROID_HOME" -name 'r8.jar' -o -name 'd8.jar' 2>/dev/null | head -n 1)"
+          echo "Using R8/D8 jar: $R8_CANDIDATE"
+          export R8_JAR="$R8_CANDIDATE"
           bash android-native/build_apk.sh
           "$BT_DIR/apksigner" verify --verbose zhetian-universe-v*.apk
 
