@@ -1,7 +1,15 @@
 # 遮天宇宙 · 独立版（Android + Web）
 
-> 引擎底座致谢：基于 **咕咕宇宙（Gugu Universe）** 纯前端 + Android 原生混合酒馆引擎（对齐 SillyTavern `1.19.1` + `JS-Slash-Runner` `4.12.2` + `ST-Prompt-Template` + `Zod 4`）构建。  
-> 角色卡致谢：内置 **《遮天宇宙》（best 0.95 · TavernWeave Card+ Remaster）** 完整资产，已按 128 分片按需懒加载与手机端深度兼容适配。
+## 特别致谢（Credits）
+
+本项目为独立打包整合版本，衷心感谢以下两位原作者的杰出创作与授权支持：
+
+- **「咕咕宇宙（Gugu Universe）」引擎底座原作者：琳琳**  
+  提供高性能纯前端 + Android 原生混合酒馆引擎（对齐 SillyTavern `1.19.1` + `JS-Slash-Runner` `4.12.2` + `ST-Prompt-Template` + `Zod 4` 与千层稳定运行架构）。
+- **《遮天宇宙》角色卡原作者：baoge**  
+  提供《遮天宇宙》（best 0.95）完整世界观、6,400 条世界书、ZOD 校验体系与道卷/剧情窗口/开局交互系统。
+
+> 本独立版仅做拆包瘦身、独立共存与移动端宿主兼容适配，全部原作版权归上述两位作者所有。
 
 ## 独立版特性
 
