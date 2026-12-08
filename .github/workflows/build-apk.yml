@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main, master ]
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -62,3 +65,29 @@ jobs:
         with:
           name: zhetian-universe-android-apk
           path: zhetian-universe-v*.apk
+
+      - name: Publish Signed APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER_NAME="$(python3 -c "import json; print(json.load(open('version.json'))['versionName'])")"
+          TAG="v${VER_NAME}"
+          APK_FILE="zhetian-universe-v${VER_NAME}.apk"
+          cat > release_notes.md << 'EOF'
+          ## 遮天宇宙 · 独立版（Android APK）
+
+          ### 特别致谢
+          - **「咕咕宇宙」引擎底座原作者：琳琳**
+          - **《遮天宇宙》角色卡原作者：baoge**
+
+          ### 版本说明
+          - 独立包名 `com.zhetian.universe.app` + 独立端口 `18925`，可与原版「咕咕宇宙」同机共存，零签名冲突、零存档干扰；
+          - 内置《遮天宇宙》（best 0.95）完整 6,400 条世界书（128 分片按需懒加载）与 9 个离线脚本，打开即直进五色祭坛开局；
+          - 已适配手机端 6 级返回键栈、快捷栏（天机道卷 / 剧情窗口 / 头像工坊 / 重新开局 / 重绘楼层）、减动效预设与前向跨纪元 MVU 自动放行。
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_FILE" --clobber
+            gh release edit "$TAG" --title "遮天宇宙 独立版 ${TAG}" --notes-file release_notes.md
+          else
+            gh release create "$TAG" "$APK_FILE" --title "遮天宇宙 独立版 ${TAG}" --notes-file release_notes.md
+          fi
