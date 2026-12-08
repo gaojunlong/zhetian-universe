@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"]
+  },
+  "include": [
+    "types/**/*.d.ts",
+    "public/app.js",
+    "public/core/**/*.js",
+    "public/shim/**/*.js",
+    "public/ui/**/*.js",
+    "tests/**/*.js"
+  ],
+  "exclude": [
+    "public/scripts/**/*",
+    "public/vendor/**/*",
+    "public/data/**/*",
+    "android-native/**/*"
+  ]
+}

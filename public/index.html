@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23e8c25a%22/></svg>" />
+  <title>遮天宇宙 · 独立版 (Shim 4.12.2)</title>
+  <link rel="stylesheet" href="./vendor/fontawesome/css/fontawesome.min.css" />
+  <link rel="stylesheet" href="./vendor/fontawesome/css/solid.min.css" />
+  <link rel="stylesheet" href="./vendor/fontawesome/css/regular.min.css" />
+  <link rel="stylesheet" href="./compat/st-base.css?v=1.0.0" />
+  <meta name="theme-color" content="#1a1d26" />
+  <link rel="stylesheet" href="./style.css?v=1.0.0" />
+  <link rel="stylesheet" href="./compat/card-themes.css?v=1.0.0" />
+  <script>
+    /* 旧版 Android System WebView (Chromium 74-107) 基础 API 兼容垫片 */
+    (function () {
+      try {
+        if (typeof Object.hasOwn !== 'function') {
+          Object.hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+        }
+        if (!Array.prototype.at) {
+          Array.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this[n]; };
+        }
+        if (!String.prototype.at) {
+          String.prototype.at = function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return (n < 0 || n >= this.length) ? undefined : this.charAt(n); };
+        }
+        if (!String.prototype.replaceAll) {
+          String.prototype.replaceAll = function (s, r) {
+            if (s instanceof RegExp) { if (!s.global) throw new TypeError('replaceAll requires global RegExp'); return this.replace(s, r); }
+            return this.split(String(s)).join(typeof r === 'function' ? r() : String(r));
+          };
+        }
+        if (typeof Element !== 'undefined' && !Element.prototype.replaceChildren) {
+          var rc = function () {
+            while (this.firstChild) this.removeChild(this.firstChild);
+            for (var i = 0; i < arguments.length; i++) {
+              var a = arguments[i];
+              this.appendChild(typeof a === 'string' ? document.createTextNode(a) : a);
+            }
+          };
+          Element.prototype.replaceChildren = rc;
+          if (typeof Document !== 'undefined' && !Document.prototype.replaceChildren) Document.prototype.replaceChildren = rc;
+          if (typeof DocumentFragment !== 'undefined' && !DocumentFragment.prototype.replaceChildren) DocumentFragment.prototype.replaceChildren = rc;
+        }
+        if (typeof window.structuredClone !== 'function') {
+          window.structuredClone = function (val) {
+            var seen = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+            function clone(v) {
+              if (v === null || typeof v !== 'object') return v;
+              if (v instanceof Date) return new Date(v.getTime());
+              if (v instanceof RegExp) return new RegExp(v.source, v.flags);
+              if (ArrayBuffer.isView(v)) return new v.constructor(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength));
+              if (v instanceof ArrayBuffer) return v.slice(0);
+              if (seen && seen.has(v)) return seen.get(v);
+              if (v instanceof Map) { var m = new Map(); if (seen) seen.set(v, m); v.forEach(function (x, k) { m.set(clone(k), clone(x)); }); return m; }
+              if (v instanceof Set) { var s = new Set(); if (seen) seen.set(v, s); v.forEach(function (x) { s.add(clone(x)); }); return s; }
+              var out = Array.isArray(v) ? [] : {};
+              if (seen) seen.set(v, out);
+              var keys = Object.keys(v);
+              for (var i = 0; i < keys.length; i++) out[keys[i]] = clone(v[keys[i]]);
+              return out;
+            }
+            return clone(val);
+          };
+        }
+        if (typeof crypto !== 'undefined' && !crypto.randomUUID) {
+          crypto.randomUUID = function () {
+            var b = new Uint8Array(16);
+            if (crypto.getRandomValues) crypto.getRandomValues(b);
+            else for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+            b[6] = (b[6] & 0x0f) | 0x40;
+            b[8] = (b[8] & 0x3f) | 0x80;
+            var h = [];
+            for (var j = 0; j < 16; j++) h.push((b[j] + 256).toString(16).slice(1));
+            return h.slice(0,4).join('') + '-' + h.slice(4,6).join('') + '-' + h.slice(6,8).join('') + '-' + h.slice(8,10).join('') + '-' + h.slice(10,16).join('');
+          };
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <script>
+    (function () {
+      try {
+        var VALID = { shouzha:1, zhongduan:1, senlin:1, hai:1, xing:1, liu:1, bing:1, lei:1, sheng:1, haishen:1, liuli:1, huangjin:1, yuexuan:1, eclipse:1, platinum:1 };
+        var raw = localStorage.getItem('dl-statusbar:v1');
+        if (raw) {
+          var st = JSON.parse(raw);
+          if (st && st.theme && VALID[st.theme]) {
+            document.documentElement.dataset.dlTheme = st.theme;
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <script src="./vendor/jquery.min.js"></script>
+  <script src="./vendor/lodash.min.js"></script>
+  <script src="./vendor/js-yaml.min.js"></script>
+  <script src="./vendor/vue.global.prod.js"></script>
+  <script src="./vendor/ejs.min.js"></script>
+  <script defer src="./vendor/jszip.min.js"></script>
+  <script>
+    if (window.jsyaml && !window.YAML) {
+      window.YAML = {
+        parse: function (str, opts) { return window.jsyaml.load(str, opts); },
+        stringify: function (val, opts) { return window.jsyaml.dump(val, opts); },
+        load: function (str, opts) { return window.jsyaml.load(str, opts); },
+        dump: function (val, opts) { return window.jsyaml.dump(val, opts); },
+        parseDocument: function (str, opts) { return { toJS: function () { return window.jsyaml.load(str, opts); } }; },
+      };
+    }
+  </script>
+</head>
+<body>
+  <header class="dl-topbar">
+    <div class="dl-topbar-row">
+      <div class="dl-topbar-title">
+        <strong>遮天宇宙</strong>
+        <span id="dl-mem-badge" class="dl-badge">Shim 4.12.2 · 加载中</span>
+      </div>
+      <div class="dl-topbar-right">
+        <div id="top-settings-holder" class="dl-st-top-holder"></div>
+        <button id="btn-logs" type="button" class="dl-btn dl-btn-subtle dl-log-trigger" title="查看运行日志">日志<span id="log-err-badge" class="dl-log-err-badge dl-hidden">0</span></button>
+        <button id="btn-saves" type="button" class="dl-btn dl-btn-subtle" title="切换或新建存档"><span id="btn-saves-label">存档</span> ▾</button>
+      </div>
+    </div>
+    <div class="dl-topbar-actions">
+      <button id="btn-api-settings" type="button" class="dl-btn dl-btn-primary">设置</button>
+      <button id="btn-cards" type="button" class="dl-btn" title="查看角色卡信息">角色卡</button>
+      <button id="btn-presets" type="button" class="dl-btn">预设</button>
+      <button id="btn-worldbook" type="button" class="dl-btn">世界书</button>
+      <button id="btn-workshop" type="button" class="dl-btn">创意工坊</button>
+      <button id="btn-toggle-scripts" type="button" class="dl-btn" aria-expanded="true" title="显示/隐藏脚本快捷按钮栏">快捷栏 ▾</button>
+    </div>
+    <!-- 隐藏触发锚点：脚本/正则/拓展入口已移入快捷栏（支持按钮开关） -->
+    <div class="dl-hidden" aria-hidden="true">
+      <button id="btn-persona" type="button">人设</button>
+      <button id="btn-scripts" type="button">脚本</button>
+      <button id="btn-regex" type="button">正则</button>
+      <button id="btn-extensions" type="button">拓展</button>
+    </div>
+    <!-- SillyTavern 拓展入口挂载容器（隐藏，内部按钮自动同步至快捷栏） -->
+    <div id="extensionsMenu" style="display:none !important;" aria-hidden="true"><a id="option_toggle_AN" style="display:none;"></a></div>
+    <!-- 脚本按钮横向滚动栏（可通过「快捷栏」开关显示/隐藏） -->
+    <div id="script-buttons-bar" class="dl-script-bar-top" aria-label="脚本快捷按钮"></div>
+  </header>
+
+  <main id="sheld" class="dl-main">
+    <div id="chat" class="dl-chat"></div>
+  </main>
+
+  <footer id="form_sheld" class="dl-footer">
+    <form id="send_form" class="dl-send-form">
+      <div id="leftSendForm" class="dl-left-send-form"></div>
+      <textarea id="send_textarea" rows="1" placeholder="输入你的行动或对话..."></textarea>
+      <div class="dl-send-controls">
+        <button id="send_but" type="submit" class="dl-btn dl-btn-primary">发送</button>
+        <button id="option_regenerate" type="button" class="dl-btn" title="重新生成">重演</button>
+        <button id="mes_impersonate" type="button" class="dl-btn dl-hidden">代写</button>
+        <button id="option_continue" type="button" class="dl-btn dl-hidden">继续</button>
+        <button id="option_impersonate" type="button" class="dl-btn dl-hidden">代写</button>
+      </div>
+    </form>
+  </footer>
+
+  <!-- API 与 MVU 设置弹窗（参考预设结构，支持主模型拉取与 MVU 双模式解析） -->
+  <div id="api-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true">
+    <div class="dl-modal-card dl-api-card">
+      <div class="dl-wb-header">
+        <h3>设置</h3>
+        <button id="btn-cfg-close" type="button" class="dl-btn">关闭</button>
+      </div>
+
+      <div class="dl-pr-tabs" role="tablist">
+        <button type="button" class="dl-pr-tab active" data-api-tab="main">主模型接口</button>
+        <button type="button" class="dl-pr-tab" data-api-tab="mvu">MVU 变量解析</button>
+        <button type="button" class="dl-pr-tab" data-api-tab="reading">阅读与通用</button>
+      </div>
+
+      <!-- Tab 1: 主模型接口与采样参数 -->
+      <div id="api-pane-main" class="dl-api-pane">
+        <div class="dl-api-profile-bar">
+          <select id="cfg-profile-select" class="dl-btn dl-api-profile-select" title="一键切换已保存的 API 连接配置"></select>
+          <button id="btn-profile-save" type="button" class="dl-btn dl-btn-sm" title="覆盖保存到当前配置">保存</button>
+          <button id="btn-profile-new" type="button" class="dl-btn dl-btn-sm" title="将当前参数另存为新配置">另存为</button>
+          <button id="btn-profile-delete" type="button" class="dl-btn dl-btn-danger dl-btn-sm" title="删除当前选中的配置">删除</button>
+        </div>
+        <label>接口地址 (Base URL)
+          <input id="cfg-base-url" type="url" placeholder="https://api.openai.com/v1" />
+        </label>
+        <label>API Key
+          <div class="dl-input-group">
+            <input id="cfg-api-key" type="password" placeholder="sk-..." />
+            <button id="btn-toggle-key" type="button" class="dl-btn">显示</button>
+          </div>
+        </label>
+        <label>模型名称 (Model)
+          <div class="dl-input-group">
+            <div class="dl-model-input-wrap">
+              <input id="cfg-model" type="text" autocomplete="off" placeholder="claude-sonnet / gemini-2.5-pro / deepseek-chat" />
+              <div id="cfg-model-dropdown" class="dl-model-dropdown dl-hidden"></div>
+            </div>
+            <button id="btn-fetch-models" type="button" class="dl-btn">拉取模型</button>
+          </div>
+        </label>
+        <label class="dl-check-row">
+          <input id="cfg-stream" type="checkbox" checked />
+          <span>启用流式输出 (Stream)</span>
+        </label>
+
+        <div class="dl-pr-section">
+          <div class="dl-api-sync-head">
+            <label class="dl-check-row">
+              <input id="cfg-use-preset-sampling" type="checkbox" checked />
+              <span>采样参数默认跟随当前预设（推荐）</span>
+            </label>
+            <span id="cfg-preset-badge" class="dl-wb-hint"></span>
+          </div>
+          <div id="cfg-sampling-grid" class="dl-sampling-grid">
+            <label>温度 (Temperature)
+              <input id="cfg-temp" type="number" step="0.05" min="0" max="2" />
+            </label>
+            <label>最大回复 (Max Tokens)
+              <input id="cfg-max-tokens" type="number" step="256" min="256" max="65536" />
+            </label>
+            <label>核采样 (Top P)
+              <input id="cfg-top-p" type="number" step="0.05" min="0" max="1" />
+            </label>
+            <label>频率惩罚 (Freq)
+              <input id="cfg-freq-pen" type="number" step="0.05" min="-2" max="2" />
+            </label>
+            <label>存在惩罚 (Pres)
+              <input id="cfg-pres-pen" type="number" step="0.05" min="-2" max="2" />
+            </label>
+            <label>上下文 (Context)
+              <input id="cfg-max-context" type="number" step="4096" min="4096" max="2000000" />
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+            <!-- Tab 2: MVU 变量更新模式（随主模型一起输出 / 额外模型解析） -->
+      <div id="api-pane-mvu" class="dl-api-pane dl-hidden">
+        <label>MVU 变量更新模式
+          <select id="mvu-mode">
+            <option value="随AI输出">随主模型一起输出（主模型正文末尾输出 &lt;UpdateVariable&gt;）</option>
+            <option value="额外模型解析">额外模型解析（主模型只写正文，独立模型解析并更新状态栏）</option>
+          </select>
+        </label>
+
+        <div id="mvu-extra-box" class="dl-pr-section">
+          <h4>额外模型解析配置</h4>
+          <label class="dl-check-row">
+            <input id="mvu-auto-req" type="checkbox" checked />
+            <span>每次主模型回复后自动调用额外模型更新状态栏</span>
+          </label>
+          <label>解析模型来源
+            <select id="mvu-source">
+              <option value="与插头相同">复用主模型接口（仅可改模型名/温度）</option>
+              <option value="自定义">自定义独立 API 接口（推荐用快速便宜模型）</option>
+            </select>
+          </label>
+          <div id="mvu-custom-fields" class="dl-api-pane">
+            <label>独立接口地址 (Base URL)
+              <input id="mvu-base-url" type="url" placeholder="留空则复用主模型接口地址" />
+            </label>
+            <label>独立 API Key
+              <input id="mvu-api-key" type="password" placeholder="留空则复用主模型 API Key" />
+            </label>
+          </div>
+          <label>解析模型名称 (Model)
+            <div class="dl-input-group">
+              <div class="dl-model-input-wrap">
+                <input id="mvu-model" type="text" autocomplete="off" placeholder="如 gemini-2.5-flash / deepseek-chat（留空复用主模型）" />
+                <div id="mvu-model-dropdown" class="dl-model-dropdown dl-hidden"></div>
+              </div>
+              <button id="btn-fetch-mvu-models" type="button" class="dl-btn">拉取模型</button>
+            </div>
+          </label>
+          <div class="dl-wb-grid">
+            <label>解析温度 (Temp)
+              <input id="mvu-temp" type="number" step="0.05" min="0" max="2" value="0.2" />
+            </label>
+            <label>最大回复 (Tokens)
+              <input id="mvu-max-tokens" type="number" step="256" min="512" max="32768" value="4096" />
+            </label>
+          </div>
+        </div>
+
+        <div class="dl-api-mvu-actions">
+          <button id="btn-mvu-reparse" type="button" class="dl-btn">立即解析最新楼层 MVU 变量</button>
+          <span class="dl-wb-hint">可手动补跑当前最新一楼的状态栏更新</span>
+        </div>
+      </div>
+
+      <!-- Tab 3: 阅读排版与后台保活通用设置 -->
+      <div id="api-pane-reading" class="dl-api-pane dl-hidden">
+        <div id="cfg-reading-box" class="dl-pr-section">
+          <div class="dl-api-sync-head">
+            <h4 style="margin:0;">阅读排版设置</h4>
+            <button id="btn-read-reset" type="button" class="dl-btn dl-btn-sm">恢复默认</button>
+          </div>
+          <div class="dl-read-grid">
+            <label>正文字号
+              <div class="dl-read-range-row">
+                <input id="cfg-read-size" type="range" min="12" max="24" step="0.5" value="15" />
+                <span id="cfg-read-size-val" class="dl-read-val">15px</span>
+              </div>
+            </label>
+            <label>行间距
+              <div class="dl-read-range-row">
+                <input id="cfg-read-lh" type="range" min="1.3" max="2.4" step="0.05" value="1.8" />
+                <span id="cfg-read-lh-val" class="dl-read-val">1.80</span>
+              </div>
+            </label>
+          </div>
+          <label style="margin-top:6px;">正文字体
+            <select id="cfg-read-font">
+              <option value="system">系统默认（清晰无衬线）</option>
+              <option value="serif">宋体 / 书卷衬线</option>
+              <option value="kai">楷体风格</option>
+              <option value="hei">圆润黑体（HarmonyOS / MiSans / 苹方）</option>
+              <option value="mono">等宽字体</option>
+            </select>
+          </label>
+          <label class="dl-check-row" style="margin-top:6px;">
+            <input id="cfg-read-indent" type="checkbox" checked />
+            <span>正文每段首行缩进两个字（2em）</span>
+          </label>
+          <label class="dl-check-row" style="margin-top:6px;">
+            <input id="cfg-read-powersave" type="checkbox" />
+            <span>省电降温模式（关闭常驻粒子/循环动效与毛玻璃、降低流式重绘频率、生成期允许自然息屏）</span>
+          </label>
+          <div class="dl-read-preview" aria-label="排版预览">
+            <p>星斗大森林外围薄雾未散，微风拂过蓝银草梢，露珠顺着叶脉缓缓滑落。</p>
+          </div>
+        </div>
+
+        <div id="cfg-keepalive-box" class="dl-pr-section dl-hidden">
+          <h4>后台保活与表情悬浮球</h4>
+          <label class="dl-check-row">
+            <input id="cfg-keepalive-enabled" type="checkbox" checked />
+            <span>生成期前台服务保活（通知栏显示可爱提示，切后台防断流）</span>
+          </label>
+          <label class="dl-check-row">
+            <input id="cfg-floating-enabled" type="checkbox" checked />
+            <span>角色表情差分悬浮球（生成中「咕咕中…」→ 完成后「写好啦 ✨」，点球回 App）</span>
+          </label>
+          <div class="dl-api-mvu-actions" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="btn-req-overlay-perm" type="button" class="dl-btn dl-btn-sm">开启悬浮窗权限</button>
+            <button id="btn-req-notif-perm" type="button" class="dl-btn dl-btn-sm">开启通知权限</button>
+            <span id="cfg-keepalive-perm-hint" style="font-size:12px;opacity:0.8;"></span>
+          </div>
+        </div>
+
+        <div id="cfg-ota-box" class="dl-pr-section dl-hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <h4 style="margin:0;">热更新</h4>
+            <span id="cfg-ota-ver-badge" style="font-size:12px;opacity:0.8;"></span>
+          </div>
+          <label class="dl-field" style="margin-top:8px;">
+            <span>更新源地址（需包含 manifest.json）</span>
+            <input id="cfg-ota-url" type="url" placeholder="留空表示禁用自动热更，或填入自建热更新源地址" />
+          </label>
+          <div class="dl-api-mvu-actions" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="btn-ota-check" type="button" class="dl-btn dl-btn-sm dl-btn-primary">检查更新</button>
+            <button id="btn-ota-apply" type="button" class="dl-btn dl-btn-sm dl-btn-primary dl-hidden">立即热更新</button>
+            <button id="btn-ota-apk" type="button" class="dl-btn dl-btn-sm dl-hidden">下载新 APK</button>
+            <button id="btn-ota-reset" type="button" class="dl-btn dl-btn-sm dl-hidden">恢复内置版</button>
+          </div>
+          <div id="cfg-ota-status" class="dl-field-hint" style="margin-top:6px;"></div>
+        </div>
+
+        <div id="cfg-migration-box" class="dl-pr-section">
+          <h4 style="margin:0;">整机一键迁移（全量环境备份与恢复 v2）</h4>
+          <p class="dl-field-hint" style="margin:6px 0 8px;">一次导出或导入全部 API 配置、酒馆预设、已安装第三方拓展（含文件树）、本地上传图片、插件数据库、世界书修改、正则、导入角色卡及所有聊天存档（自动跳过创意工坊模组，换机后请在工坊重新订阅）。</p>
+          <label class="dl-check-row" style="margin:0 0 8px;font-size:12px;display:flex;align-items:center;gap:6px;">
+            <input id="cfg-migration-include-gallery" type="checkbox" checked />
+            <span>包含大体积插件图库缓存（如插图吧画廊；若导出卡顿可取消勾选）</span>
+          </label>
+          <div class="dl-api-mvu-actions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="btn-full-backup-export" type="button" class="dl-btn dl-btn-sm dl-btn-primary">一键导出全量迁移包</button>
+            <button id="btn-full-backup-import" type="button" class="dl-btn dl-btn-sm">一键导入迁移包</button>
+            <input id="full-backup-import-file" type="file" accept=".json,application/json" class="dl-hidden" />
+          </div>
+          <div id="cfg-migration-status" class="dl-field-hint" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div class="dl-modal-actions">
+        <button id="btn-cfg-cancel" type="button" class="dl-btn">取消</button>
+        <button id="btn-cfg-save" type="button" class="dl-btn dl-btn-primary">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 预设管理器弹窗（兼容 SillyTavern OpenAI 预设 JSON） -->
+  <div id="preset-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true">
+    <div class="dl-wb-card dl-pr-card">
+      <div class="dl-modal-top">
+        <div class="dl-modal-title-row">
+          <h3>预设管理</h3>
+          <span id="pr-summary-hint" class="dl-wb-hint"></span>
+        </div>
+        <button id="pr-btn-close" type="button" class="dl-btn dl-btn-sm">关闭</button>
+      </div>
+
+      <div class="dl-pr-bar">
+        <select id="pr-select" class="dl-btn dl-pr-select" title="切换当前生效预设"></select>
+        <select id="settings_preset_openai" class="dl-hidden" aria-hidden="true"></select>
+      <select id="connection_profiles" class="dl-hidden" aria-hidden="true"></select>
+      <input id="custom_model_id" type="hidden" aria-hidden="true" />
+        <button id="pr-btn-import" type="button" class="dl-btn dl-btn-primary dl-btn-sm">导入</button>
+        <input id="pr-file-input" type="file" accept=".json,application/json" class="dl-hidden" />
+        <button id="pr-btn-export" type="button" class="dl-btn dl-btn-sm">导出</button>
+        <button id="pr-btn-delete" type="button" class="dl-btn dl-btn-danger dl-btn-sm">删除</button>
+      </div>
+
+      <div class="dl-pr-tabs dl-seg-tabs" role="tablist">
+        <button type="button" class="dl-pr-tab active" data-pr-tab="prompts">提示词条目</button>
+        <button type="button" class="dl-pr-tab" data-pr-tab="settings">参数与扩展</button>
+        <button type="button" class="dl-pr-tab" data-pr-tab="preview">发送预览</button>
+      </div>
+
+      <!-- Tab 1: 提示词条目列表与编辑 -->
+      <div id="pr-pane-prompts" class="dl-pr-pane">
+        <div class="dl-wb-toolbar dl-pr-toolbar">
+          <input id="pr-search" type="search" placeholder="搜索提示词名称 / ID / 内容..." />
+          <div class="dl-pr-filter-row">
+            <select id="pr-filter" class="dl-btn dl-btn-sm">
+              <option value="all">全部条目</option>
+              <option value="enabled">仅已启用</option>
+              <option value="in_chat">深度注入</option>
+              <option value="markers">占位符</option>
+            </select>
+            <button id="pr-btn-new-prompt" type="button" class="dl-btn dl-btn-sm">+ 新增</button>
+            <span id="pr-count-hint" class="dl-wb-hint" style="margin-left:auto;"></span>
+          </div>
+        </div>
+        <div id="pr-body-split" class="dl-wb-body">
+          <div id="pr-prompt-list" class="dl-wb-list"></div>
+          <div id="pr-editor-pane" class="dl-wb-editor">
+            <div class="dl-wb-empty">点击左侧任意提示词条目即可查看或编辑；直接勾选复选框可即时开关</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 采样参数与预设扩展（正则/内置脚本） -->
+      <div id="pr-pane-settings" class="dl-pr-pane dl-hidden">
+        <div class="dl-pr-settings-wrap">
+          <div class="dl-pr-section">
+            <h4>采样与请求参数</h4>
+            <label class="dl-check-row">
+              <input id="prs-use-sampling" type="checkbox" />
+              <span>使用当前预设的采样参数（关闭则始终使用「API 设置」中的 Temperature / Max Tokens）</span>
+            </label>
+            <div class="dl-wb-grid">
+              <label>Temperature
+                <input id="prs-temp" type="number" step="0.05" min="0" max="2" />
+              </label>
+              <label>Top P
+                <input id="prs-top-p" type="number" step="0.05" min="0" max="1" />
+              </label>
+              <label>Max Tokens
+                <input id="prs-max-tokens" type="number" step="256" min="256" max="65536" />
+              </label>
+              <label>Frequency Penalty
+                <input id="prs-freq-pen" type="number" step="0.05" min="-2" max="2" />
+              </label>
+              <label>Presence Penalty
+                <input id="prs-pres-pen" type="number" step="0.05" min="-2" max="2" />
+              </label>
+              <label>推理强度
+                <select id="prs-reasoning-effort">
+                  <option value="low">最低思考 (low · 默认)</option>
+                  <option value="min">关闭思考 (min / none)</option>
+                  <option value="medium">中 (medium)</option>
+                  <option value="high">高 (high)</option>
+                  <option value="max">最高 (max)</option>
+                  <option value="auto">自动 (auto · 不主动传参)</option>
+                </select>
+              </label>
+            </div>
+            <div class="dl-pr-checks">
+              <label class="dl-check-row">
+                <input id="prs-stream" type="checkbox" />
+                <span>流式输出 (stream_openai)</span>
+              </label>
+              <label class="dl-check-row">
+                <input id="prs-squash" type="checkbox" />
+                <span>压缩连续系统消息 (squash_system_messages)</span>
+              </label>
+            </div>
+            <div class="dl-modal-actions">
+              <button id="prs-save-settings" type="button" class="dl-btn dl-btn-primary">保存参数</button>
+            </div>
+          </div>
+
+          <div class="dl-pr-section">
+            <h4>预设自带正则与脚本扩展</h4>
+            <label class="dl-check-row">
+              <input id="prs-enable-regex" type="checkbox" />
+              <span id="prs-regex-label">启用预设自带正则规则（影响显示美化与发送清理）</span>
+            </label>
+            <div id="prs-scripts-list" class="dl-pr-scripts"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 实际发送消息预览 -->
+      <div id="pr-pane-preview" class="dl-pr-pane dl-hidden">
+        <div class="dl-wb-toolbar">
+          <button id="pr-btn-refresh-preview" type="button" class="dl-btn dl-btn-primary">刷新组装预览</button>
+          <button id="pr-btn-export-preview" type="button" class="dl-btn">导出来源报告</button>
+          <span id="pr-preview-hint" class="dl-wb-hint">展示当前预设 + 世界书 + 聊天记录组装后实际发送给大模型的 messages</span>
+        </div>
+        <div id="pr-preview-list" class="dl-pr-preview-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 世界书编辑器弹窗 -->
+  <div id="wb-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true">
+    <div class="dl-wb-card">
+      <div class="dl-modal-top">
+        <div class="dl-modal-title-row">
+          <h3>世界书编辑器</h3>
+          <button id="wb-btn-close" type="button" class="dl-btn dl-btn-sm">关闭</button>
+        </div>
+        <div class="dl-wb-controls-row">
+          <select id="wb-book-select" class="dl-btn"></select>
+          <button id="wb-btn-new-entry" type="button" class="dl-btn dl-btn-sm dl-btn-primary">+ 新增条目</button>
+        </div>
+        <div class="dl-wb-book-actions">
+          <button id="wb-btn-toggle-global" type="button" class="dl-btn dl-btn-sm" title="设为全局世界书（所有角色卡共用）">🌐 全局：关</button>
+          <button id="wb-btn-new-book" type="button" class="dl-btn dl-btn-sm">新建书</button>
+          <button id="wb-btn-import-book" type="button" class="dl-btn dl-btn-sm">导入书</button>
+          <button id="wb-btn-export-book" type="button" class="dl-btn dl-btn-sm">导出书</button>
+          <button id="wb-btn-delete-book" type="button" class="dl-btn dl-btn-sm dl-btn-danger">删除书</button>
+          <button id="wb-btn-reset-default" type="button" class="dl-btn dl-btn-sm" title="将当前角色卡主世界书恢复为默认出厂内容（不影响聊天存档）">↺ 恢复默认</button>
+          <input id="wb-import-file" type="file" accept=".json,application/json" style="display:none;" />
+        </div>
+        <div id="wb-global-bar" class="dl-wb-global-bar"></div>
+      </div>
+
+      <div class="dl-wb-toolbar">
+        <input id="wb-search" type="search" placeholder="搜索条目名 / UID / 关键词..." />
+        <select id="wb-filter" class="dl-btn">
+          <option value="all">全部条目</option>
+          <option value="enabled">仅已启用</option>
+          <option value="constant">仅常驻</option>
+          <option value="workshop">仅创意工坊</option>
+        </select>
+        <span id="wb-count-hint" class="dl-wb-hint"></span>
+      </div>
+
+      <div id="wb-body-split" class="dl-wb-body">
+        <div id="wb-entry-list" class="dl-wb-list"></div>
+        <div id="wb-editor-pane" class="dl-wb-editor">
+          <div class="dl-wb-empty">点击左侧任意条目即可按需加载并编辑正文</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量级用户设定（人设）弹窗 -->
+  <div id="persona-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true">
+    <div class="dl-wb-card">
+      <div class="dl-modal-top">
+        <div class="dl-modal-title-row">
+          <h3>用户设定（人设）</h3>
+          <div class="dl-wb-book-actions">
+            <button id="ps-btn-new" type="button" class="dl-btn dl-btn-sm dl-btn-primary">+ 新建人设</button>
+            <button id="ps-btn-close" type="button" class="dl-btn dl-btn-sm">关闭</button>
+          </div>
+        </div>
+        <div id="ps-active-hint" class="dl-wb-hint"></div>
+      </div>
+      <div id="ps-body-split" class="dl-wb-body">
+        <div id="ps-list" class="dl-wb-list"></div>
+        <div id="ps-editor" class="dl-wb-editor">
+          <div class="dl-wb-empty">选择左侧人设或点击「+ 新建人设」</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- SillyTavern 标准 DOM 宿主挂载点（供第三方拓展无感挂载，不影响主界面布局） -->
+  <div id="top-bar" class="dl-hidden" aria-hidden="true"></div>
+  <div id="rightSendForm" class="dl-hidden" aria-hidden="true"><button id="mes_stop" type="button" class="dl-hidden displayNone"></button><button id="extensionsMenuButton" type="button" class="dl-hidden"></button><div id="qr--bar" class="dl-hidden"></div></div>
+  <div id="nonQRFormItems" class="dl-hidden" aria-hidden="true"></div>
+  <div id="movingDivs"></div>
+  <div id="dialogue_popup" class="dl-hidden" aria-hidden="true"></div>
+  <div id="tavern_helper" style="display:none"><div data-script-id="script_mvu_0"></div></div>
+
+  <script>
+    window.__dlBootStarted = false;
+    window.addEventListener('error', function (e) {
+      var b = document.getElementById('dl-mem-badge');
+      if (!window.__dlBootStarted && b) b.textContent = '启动报错：' + (e.message || '请按 F12 查看控制台');
+    });
+    setTimeout(function () {
+      var b = document.getElementById('dl-mem-badge');
+      if (!window.__dlBootStarted && b) {
+        b.textContent = '模块未执行：请勿双击 HTML，用 serve_nocache.py 启动（按 F12 看详情）';
+      }
+    }, 4000);
+  </script>
+
+  <!-- 存档管理弹窗 -->
+  <div id="save-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true">
+    <div class="dl-modal-card dl-save-modal-card">
+      <div class="dl-wb-header">
+        <h3>存档管理 <span id="save-count-badge" class="dl-save-count-badge"></span></h3>
+        <button id="btn-save-close" type="button" class="dl-btn">关闭</button>
+      </div>
+      <div class="dl-save-toolbar">
+        <button id="btn-new-chat" type="button" class="dl-btn dl-btn-primary">+ 新建存档</button>
+        <button id="btn-import-save" type="button" class="dl-btn">导入备份</button>
+        <button id="btn-export-save" type="button" class="dl-btn">导出当前</button>
+        <button id="btn-reconcile-ach" type="button" class="dl-btn" title="按现存存档重算成就图鉴，移除已删存档的残留成就">清理失效成就</button>
+        <input id="save-import-file" type="file" accept=".json,.jsonl,application/json" class="dl-hidden" />
+      </div>
+      <div id="save-list" class="dl-save-list"></div>
+      <select id="save-select" class="dl-hidden" aria-hidden="true"></select>
+    </div>
+  </div>
+
+  <!-- 酒馆助手脚本管理弹窗 (TavernHelper Scripts) -->
+  <div id="script-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true">
+    <div class="dl-modal-card dl-preset-card">
+      <div class="dl-wb-header">
+        <h3>酒馆助手脚本管理</h3>
+        <button id="btn-script-close" type="button" class="dl-btn">关闭</button>
+      </div>
+      <div class="dl-pr-tabs" role="tablist">
+        <button id="sc-tab-global" type="button" class="dl-pr-tab active" data-sc-tab="global">全局脚本 (0)</button>
+        <button id="sc-tab-preset" type="button" class="dl-pr-tab" data-sc-tab="preset">预设脚本 (0)</button>
+        <button id="sc-tab-card" type="button" class="dl-pr-tab" data-sc-tab="card">角色卡/工坊 (0)</button>
+      </div>
+
+      <div id="sc-pane-custom" class="dl-sc-pane">
+        <div class="dl-sc-toolbar dl-sc-toolbar-3">
+          <button id="btn-sc-import" type="button" class="dl-btn dl-btn-primary" title="导入脚本 (JSON/JS)">导入脚本</button>
+          <input id="sc-import-file" type="file" accept=".json,.js" multiple class="dl-hidden" />
+          <button id="btn-sc-new" type="button" class="dl-btn">+ 新建脚本</button>
+          <button id="btn-sc-export" type="button" class="dl-btn" title="导出当前分类脚本 JSON">导出全部</button>
+        </div>
+        <div class="dl-rx-search-bar">
+          <input id="sc-search" type="text" placeholder="搜索脚本名称或分类..." />
+        </div>
+        <div id="sc-split" class="dl-pr-split">
+          <div id="sc-list" class="dl-pr-list"></div>
+          <div class="dl-pr-editor">
+            <button id="btn-sc-mobile-back" type="button" class="dl-btn dl-pr-mobile-back">← 返回脚本列表</button>
+            <div id="sc-editor-empty" class="dl-wb-hint" style="padding:18px;text-align:center;">
+              点击左侧任意脚本查看或编辑代码、开关与自定义按钮
+            </div>
+            <div id="sc-editor-body" class="dl-hidden" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <input id="sc-ed-name" type="text" placeholder="脚本名称" style="flex:1;min-width:160px;" />
+                <label class="dl-check-row" style="margin:0;">
+                  <input id="sc-ed-enabled" type="checkbox" />
+                  <span>启用脚本</span>
+                </label>
+              </div>
+              <label>备注 / 说明
+                <input id="sc-ed-info" type="text" placeholder="可选：脚本用途说明" />
+              </label>
+              <div class="dl-pr-section" style="padding:8px 10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <label class="dl-check-row" style="margin:0;">
+                    <input id="sc-ed-btn-enabled" type="checkbox" />
+                    <span>启用脚本快捷按钮</span>
+                  </label>
+                  <button id="btn-sc-add-btn" type="button" class="dl-btn">+ 添加按钮</button>
+                </div>
+                <div id="sc-ed-btn-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+              </div>
+              <label>脚本代码 (JavaScript / ESM)
+                <textarea id="sc-ed-content" rows="10" style="font-family:monospace;font-size:12px;line-height:1.45;"></textarea>
+              </label>
+              <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button id="btn-sc-delete" type="button" class="dl-btn dl-btn-danger">删除脚本</button>
+                  <button id="btn-sc-move-scope" type="button" class="dl-btn">移至角色卡</button>
+                </div>
+                <button id="btn-sc-save" type="button" class="dl-btn dl-btn-primary">保存并立即生效</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sc-pane-preset" class="dl-sc-pane dl-hidden">
+        <div id="sc-preset-list" class="dl-ext-list"></div>
+      </div>
+
+      <div id="sc-pane-card" class="dl-sc-pane dl-hidden">
+        <div id="sc-card-list" class="dl-ext-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SillyTavern 拓展程序管理弹窗 -->
+  <!-- 正则规则管理弹窗 -->
+  <div id="regex-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true" aria-label="正则管理">
+    <div class="dl-modal-card dl-preset-card">
+      <div class="dl-wb-header">
+        <h3>正则规则管理</h3>
+        <button id="btn-regex-close" type="button" class="dl-btn">关闭</button>
+      </div>
+      <div class="dl-pr-tabs" role="tablist">
+        <button id="rx-tab-global" type="button" class="dl-pr-tab active">全局正则 (0)</button>
+        <button id="rx-tab-preset" type="button" class="dl-pr-tab">预设正则 (0)</button>
+        <button id="rx-tab-card" type="button" class="dl-pr-tab">角色卡/工坊 (0)</button>
+      </div>
+      <div class="dl-sc-toolbar dl-sc-toolbar-4">
+        <button id="btn-rx-new" type="button" class="dl-btn dl-btn-primary" title="新建正则规则">+ 新建</button>
+        <button id="btn-rx-import" type="button" class="dl-btn" title="导入 JSON">导入</button>
+        <input id="rx-import-file" type="file" accept=".json" multiple class="dl-hidden" />
+        <button id="btn-rx-export" type="button" class="dl-btn" title="导出 JSON">导出</button>
+        <button id="btn-rx-reset" type="button" class="dl-btn">恢复默认</button>
+      </div>
+      <div class="dl-rx-search-bar">
+        <input id="rx-search" type="text" placeholder="搜索正则名称或表达式..." />
+        <label id="rx-preset-master-row" class="dl-check-row dl-hidden" style="margin:0;white-space:nowrap;">
+          <input id="rx-preset-master-enable" type="checkbox" />
+          <span>启用预设正则（<span id="rx-preset-name-label">当前预设</span>）</span>
+        </label>
+      </div>
+      <div id="rx-split" class="dl-pr-split">
+        <div id="rx-list" class="dl-pr-list"></div>
+        <div class="dl-pr-editor">
+          <button id="btn-rx-mobile-back" type="button" class="dl-btn dl-pr-mobile-back">← 返回正则列表</button>
+          <div id="rx-editor-empty" class="dl-wb-hint" style="padding:18px;text-align:center;">
+            点击左侧任意正则进行编辑，或点击「+ 新建正则」添加规则
+          </div>
+          <div id="rx-editor-body" class="dl-rx-editor-body dl-hidden">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input id="rx-ed-name" type="text" placeholder="正则名称" style="flex:1;min-width:150px;" />
+              <label class="dl-check-row" style="margin:0;">
+                <input id="rx-ed-enabled" type="checkbox" />
+                <span>启用正则</span>
+              </label>
+            </div>
+            <label>查找正则（支持 /pattern/flags 或纯表达式）
+              <input id="rx-ed-find" type="text" placeholder="例如：/<think>[\s\S]*?<\/think>/gi" style="font-family:monospace;font-size:12px;" />
+            </label>
+            <label>替换为（支持 $1、$&lt;name&gt;、{{match}}）
+              <textarea id="rx-ed-replace" rows="4" placeholder="留空表示删除匹配内容" style="font-family:monospace;font-size:12px;line-height:1.45;"></textarea>
+            </label>
+            <div class="dl-pr-section" style="padding:8px 10px;display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:12px;color:var(--muted,#9aa4b2);">作用来源</div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <label class="dl-check-row" style="margin:0;"><input id="rx-ed-src-ai" type="checkbox" /><span>AI 输出</span></label>
+                <label class="dl-check-row" style="margin:0;"><input id="rx-ed-src-user" type="checkbox" /><span>用户输入</span></label>
+                <label class="dl-check-row" style="margin:0;"><input id="rx-ed-src-wi" type="checkbox" /><span>世界书</span></label>
+                <label class="dl-check-row" style="margin:0;"><input id="rx-ed-src-reason" type="checkbox" /><span>思维链</span></label>
+                <label class="dl-check-row" style="margin:0;"><input id="rx-ed-src-slash" type="checkbox" /><span>斜杠命令</span></label>
+              </div>
+              <div style="font-size:12px;color:var(--muted,#9aa4b2);margin-top:2px;">作用目标</div>
+              <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <label class="dl-check-row" style="margin:0;"><input id="rx-ed-dst-display" type="checkbox" /><span>影响显示（前端渲染）</span></label>
+                <label class="dl-check-row" style="margin:0;"><input id="rx-ed-dst-prompt" type="checkbox" /><span>影响发送提示词（发给模型）</span></label>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;">
+              <label>最小深度（可选）
+                <input id="rx-ed-min-depth" type="number" min="0" placeholder="不限" />
+              </label>
+              <label>最大深度（可选）
+                <input id="rx-ed-max-depth" type="number" min="0" placeholder="不限" />
+              </label>
+              <label>宏替换模式
+                <select id="rx-ed-sub-mode">
+                  <option value="0">不替换宏</option>
+                  <option value="1">原文替换宏</option>
+                  <option value="2">转义替换宏</option>
+                </select>
+              </label>
+            </div>
+            <label>裁剪字符串（每行一个，可选）
+              <textarea id="rx-ed-trims" rows="2" placeholder="从匹配结果中剔除的固定文本，每行一条" style="font-family:monospace;font-size:12px;"></textarea>
+            </label>
+            <details class="dl-pr-section" style="padding:8px 10px;">
+              <summary style="cursor:pointer;font-size:12px;user-select:none;">实时测试当前正则</summary>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                <textarea id="rx-test-input" rows="2" placeholder="输入测试文本..." style="font-family:monospace;font-size:12px;"></textarea>
+                <div><button id="btn-rx-test-run" type="button" class="dl-btn dl-btn-sm">运行测试</button></div>
+                <textarea id="rx-test-output" rows="2" readonly placeholder="替换结果将显示在这里" style="font-family:monospace;font-size:12px;"></textarea>
+              </div>
+            </details>
+            <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btn-rx-delete" type="button" class="dl-btn dl-btn-danger">删除正则</button>
+                <button id="btn-rx-move-scope" type="button" class="dl-btn">移至角色卡</button>
+              </div>
+              <button id="btn-rx-save" type="button" class="dl-btn dl-btn-primary">保存并立即生效</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ext-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true">
+    <div class="dl-modal-card dl-preset-card">
+      <div class="dl-wb-header">
+        <h3>SillyTavern 拓展程序</h3>
+        <button id="btn-ext-close" type="button" class="dl-btn">关闭</button>
+      </div>
+      <div class="dl-pr-tabs" role="tablist">
+        <button type="button" class="dl-pr-tab active" data-ext-tab="list">已安装拓展</button>
+        <button type="button" class="dl-pr-tab" data-ext-tab="settings">拓展设置面板</button>
+      </div>
+
+      <div id="ext-pane-list" class="dl-sc-pane">
+        <div class="dl-input-group" style="width:100%;">
+          <input id="ext-url-input" type="url" placeholder="输入 GitHub 地址、镜像加速链接或 .zip" />
+          <button id="btn-ext-install-url" type="button" class="dl-btn dl-btn-primary">URL 安装</button>
+        </div>
+        <div class="dl-sc-toolbar">
+          <button id="btn-ext-import" type="button" class="dl-btn">导入本地 .zip</button>
+          <input id="ext-import-file" type="file" accept=".zip" multiple class="dl-hidden" />
+          <span class="dl-wb-hint" style="font-size:12px;">拓展入口已自动同步至顶栏「快捷栏」</span>
+        </div>
+        <div class="dl-wb-hint" style="font-size:12px;margin:2px 0 6px;padding:6px 10px;border-radius:8px;background:rgba(232,194,90,0.08);border:1px solid rgba(232,194,90,0.22);">提示：已内置「酒馆助手」和「提示词模板」，无需重复安装。</div>
+        <div id="ext-list" class="dl-ext-list"></div>
+      </div>
+
+      <div id="ext-pane-settings" class="dl-sc-pane dl-hidden">
+        <div class="dl-wb-hint" style="margin-bottom:8px;">部分传统酒馆拓展会将设置界面挂载到下方区域：</div>
+        <div id="extensions_settings"></div>
+        <div id="extensions_settings2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=1.0.0"></script>
+  <div id="dl-toast-container" class="dl-toast-container"></div>
+
+  <!-- 运行日志弹窗 -->
+  <div id="log-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true" aria-label="运行日志">
+    <div class="dl-modal-card dl-modal-log">
+      <div class="dl-wb-header">
+        <h3>运行日志</h3>
+        <button id="btn-log-close" type="button" class="dl-btn">关闭</button>
+      </div>
+      <div class="dl-log-head-actions">
+        <button id="btn-log-copy" type="button" class="dl-btn dl-btn-primary">复制全部</button>
+        <button id="btn-log-export" type="button" class="dl-btn">导出</button>
+        <button id="btn-log-export-all" type="button" class="dl-btn" title="导出全部历史 10 分钟活跃日志桶">导全部桶</button>
+        <button id="btn-log-clear" type="button" class="dl-btn">清空</button>
+      </div>
+      <div class="dl-log-toolbar">
+        <select id="log-bucket-select" class="dl-btn" style="width:100%;margin-bottom:4px;"></select>
+        <div class="dl-log-filters">
+          <button type="button" class="dl-btn dl-log-filter active" data-log-filter="all">全部</button>
+          <button type="button" class="dl-btn dl-log-filter" data-log-filter="error">错误</button>
+          <button type="button" class="dl-btn dl-log-filter" data-log-filter="warn">警告</button>
+          <button type="button" class="dl-btn dl-log-filter" data-log-filter="audit">审计</button>
+          <button type="button" class="dl-btn dl-log-filter" data-log-filter="mvu">MVU</button>
+          <button type="button" class="dl-btn dl-log-filter" data-log-filter="net">网络</button>
+        </div>
+        <input id="log-search" type="search" class="dl-log-search" placeholder="搜索日志关键词…" />
+        <div id="log-stats" class="dl-log-stats"></div>
+      </div>
+      <div id="log-list" class="dl-log-list"></div>
+    </div>
+  </div>
+
+
+  <!-- 楼层设置弹窗（发送层数 + 界面显示层数） -->
+  <div id="send-floors-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true" aria-label="楼层设置">
+    <div class="dl-modal-card" style="max-width:420px;">
+      <div class="dl-wb-header">
+        <h3>楼层设置</h3>
+        <button id="btn-sf-close" type="button" class="dl-btn dl-btn-sm">关闭</button>
+      </div>
+      <div style="font-weight:600;font-size:13px;margin:4px 0 6px;">1. 发送给 AI 的历史层数</div>
+      <div class="dl-wb-hint" style="margin-bottom:8px;line-height:1.5;">
+        控制每次请求附带的历史聊天楼层数（默认 <b>3</b> 层，填 <b>0</b> 表示发送全部）。世界书与 MVU 状态栏仍正常注入。
+      </div>
+      <div class="dl-sf-presets">
+        <button type="button" class="dl-btn dl-btn-sm" data-sf-val="1">1 层</button>
+        <button type="button" class="dl-btn dl-btn-sm" data-sf-val="3">3 层(默认)</button>
+        <button type="button" class="dl-btn dl-btn-sm" data-sf-val="5">5 层</button>
+        <button type="button" class="dl-btn dl-btn-sm" data-sf-val="10">10 层</button>
+        <button type="button" class="dl-btn dl-btn-sm" data-sf-val="20">20 层</button>
+        <button type="button" class="dl-btn dl-btn-sm" data-sf-val="0">全部</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin:10px 0 14px;">
+        <span>自定义发送层数：</span>
+        <input id="sf-input" type="number" min="0" max="500" step="1" style="width:92px;" />
+        <span class="dl-wb-hint">（0 = 全部）</span>
+      </label>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;">
+        <div style="font-weight:600;font-size:13px;margin:0 0 6px;">2. 界面默认显示层数</div>
+        <div class="dl-wb-hint" style="margin-bottom:8px;line-height:1.5;">
+          控制聊天界面默认渲染的最近楼层数（默认 <b>10</b> 层，更早楼层自动折叠以保持流畅；填 <b>0</b> 表示显示全部）。
+        </div>
+        <div class="dl-sf-presets">
+          <button type="button" class="dl-btn dl-btn-sm" data-vf-val="5">5 层</button>
+          <button type="button" class="dl-btn dl-btn-sm" data-vf-val="10">10 层(默认)</button>
+          <button type="button" class="dl-btn dl-btn-sm" data-vf-val="20">20 层</button>
+          <button type="button" class="dl-btn dl-btn-sm" data-vf-val="50">50 层</button>
+          <button type="button" class="dl-btn dl-btn-sm" data-vf-val="100">100 层</button>
+          <button type="button" class="dl-btn dl-btn-sm" data-vf-val="0">全部</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin:10px 0 12px;">
+          <span>自定义显示层数：</span>
+          <input id="vf-input" type="number" min="0" max="500" step="1" style="width:92px;" />
+          <span class="dl-wb-hint">（0 = 全部）</span>
+        </label>
+      </div>
+
+      <div class="dl-modal-actions">
+        <button id="btn-sf-cancel" type="button" class="dl-btn">取消</button>
+        <button id="btn-sf-save" type="button" class="dl-btn dl-btn-primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷栏按钮开关弹窗 -->
+  <div id="script-btn-filter-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true" aria-label="快捷栏按钮开关">
+    <div class="dl-modal-card" style="max-width:440px;">
+      <div class="dl-wb-header">
+        <h3>快捷栏按钮开关</h3>
+        <div style="display:flex;gap:6px;">
+          <button id="btn-sbf-all" type="button" class="dl-btn dl-btn-sm">全选</button>
+          <button id="btn-sbf-none" type="button" class="dl-btn dl-btn-sm">全不选</button>
+          <button id="btn-sbf-close" type="button" class="dl-btn dl-btn-sm">关闭</button>
+        </div>
+      </div>
+      <div id="script-btn-filter-list" class="dl-btn-filter-list"></div>
+    </div>
+  </div>
+
+
+  <!-- 多角色卡管理弹窗（P3 通用底座） -->
+  <div id="card-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true" aria-label="角色卡管理">
+    <div class="dl-modal-card" style="max-width:560px;width:94vw;max-height:86vh;display:flex;flex-direction:column;">
+      <div class="dl-modal-head">
+        <h3>角色卡库</h3>
+        <button id="card-modal-close" type="button" class="dl-btn dl-btn-subtle">关闭</button>
+      </div>
+      <div class="dl-modal-body" style="overflow-y:auto;padding:10px 2px 2px;">
+        <div id="card-import-bar" class="dl-card-import-bar dl-hidden">
+          <button id="card-import-btn" type="button" class="dl-btn dl-btn-primary" disabled>导入角色卡 (.json/.png)</button>
+          <input id="card-import-file" type="file" accept=".json,.png,.charx,application/json,image/png" style="display:none;" />
+        </div>
+        <div id="card-modal-list"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 启动自动检查更新提示弹窗 -->
+  <div id="ota-update-prompt-modal" class="dl-modal dl-hidden" role="dialog" aria-modal="true" aria-label="发现新版本">
+    <div class="dl-modal-card" style="max-width:420px;width:90vw;">
+      <div class="dl-modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h3 style="margin:0;">发现新版本</h3>
+          <span id="ota-prompt-ver" class="dl-badge"></span>
+        </div>
+        <button id="btn-ota-prompt-close" type="button" class="dl-btn dl-btn-sm">关闭</button>
+      </div>
+      <div class="dl-modal-body" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;">
+        <div id="ota-prompt-meta" style="font-size:12.5px;opacity:0.8;"></div>
+        <div id="ota-prompt-notes" style="font-size:13.5px;line-height:1.6;white-space:pre-wrap;"></div>
+        <div id="ota-prompt-status" class="dl-field-hint" style="margin-top:2px;"></div>
+      </div>
+      <div class="dl-modal-actions">
+        <button id="btn-ota-prompt-later" type="button" class="dl-btn">稍后再说</button>
+        <button id="btn-ota-prompt-apk" type="button" class="dl-btn dl-hidden">下载新 APK</button>
+        <button id="btn-ota-prompt-apply" type="button" class="dl-btn dl-btn-primary dl-hidden">立即热更新</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

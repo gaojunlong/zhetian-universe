@@ -1,0 +1,17 @@
+{
+  "name": "zhetian-universe-android",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "「遮天宇宙」SillyTavern 角色卡轻量独立版 + 原生 Android WebView 打包工程（基于咕咕宇宙引擎底座）",
+  "scripts": {
+    "serve": "python3 tools/serve_nocache.py 8080",
+    "unpack": "python3 tools/unpack_card.py download.json -o public",
+    "sync-version": "python3 tools/release.py --sync-version",
+    "lint": "node tools/lint_check.mjs",
+    "test": "node --test tests/unit/*.test.js",
+    "check": "python3 tools/release.py --check",
+    "build": "python3 tools/release.py --sync-version --check --build",
+    "preflight": "node tools/lint_check.mjs && node --test tests/unit/*.test.js && python3 tools/release.py --check"
+  }
+}

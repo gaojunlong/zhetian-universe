@@ -1,0 +1,55 @@
+name: Build Zhetian Universe Standalone Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK 34
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android Build-Tools 34 & Platform 34
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
+          npm install -g terser
+
+      - name: Run L1 Lint & L2 Standalone Unit Tests
+        run: python3 tools/release.py --sync-version --check
+
+      - name: Build & Sign Standalone APK (com.zhetian.universe.app)
+        run: |
+          BT_DIR="$ANDROID_HOME/build-tools/34.0.0"
+          export PATH="$BT_DIR:$PATH"
+          export AAPT2="$BT_DIR/aapt2"
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
+          if [ -f "$ANDROID_HOME/cmdline-tools/latest/lib/r8.jar" ]; then
+            export R8_JAR="$ANDROID_HOME/cmdline-tools/latest/lib/r8.jar"
+          else
+            export R8_JAR="$BT_DIR/lib/d8.jar"
+          fi
+          bash android-native/build_apk.sh
+          "$BT_DIR/apksigner" verify --verbose zhetian-universe-v*.apk
+
+      - name: Upload Signed Standalone APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zhetian-universe-android-apk
+          path: zhetian-universe-v*.apk

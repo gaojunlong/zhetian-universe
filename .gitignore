@@ -1,0 +1,30 @@
+# Build artifacts & temporary directories
+android-native/build_tmp/
+release-out/
+*.apk
+*.apk.idsig
+dist/
+out/
+
+# Signing keys & certificates (never commit)
+*.keystore
+*.jks
+*.p12
+*.pem
+
+# Python & Node caches
+__pycache__/
+*.py[cod]
+node_modules/
+.npm/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.log
+
+# GemLatch local snapshots & delegation temp files
+.mcp-trash/
+.gemlatch/

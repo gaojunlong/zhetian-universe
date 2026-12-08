@@ -1,0 +1,70 @@
+[
+  {
+    "id": "a3f1c6de-5b0e-4c1a-9d41-7a10c0de0001",
+    "scriptName": "遮天核心审查（隐藏）",
+    "findRegex": "/(?:`{3,}[a-z0-9_-]*\\s*)?<核心审查(?:\\s[^<>]*)?>(?:[\\s\\S]*?<\\/核心审查\\s*>(?:\\s*`{3,}(?![a-z0-9_-]))?|[\\s\\S]*?(?=<content\\b|<UpdateVariable\\b|$))\\s*/gi",
+    "replaceString": "",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "a3f1c6de-5b0e-4c1a-9d41-7a10c0de0002",
+    "scriptName": "遮天正文区（占位）",
+    "findRegex": "/<content(?:\\s[^<>]*)?>[\\s\\S]*?(?:<\\/content\\s*>|(?=<UpdateVariable\\b)|$)/gi",
+    "replaceString": "<div data-zt-content=\"1\"></div>",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "a3f1c6de-5b0e-4c1a-9d41-7a10c0de0003",
+    "scriptName": "遮天更新块（占位）",
+    "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>[\\s\\S]*?(?:<\\/UpdateVariable\\s*>|$)/gi",
+    "replaceString": "<div data-zt-upd=\"1\"></div>",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "a3f1c6de-5b0e-4c1a-9d41-7a10c0de0004",
+    "scriptName": "遮天五色祭坛开局（占位）",
+    "findRegex": "/<五色祭坛开局>/g",
+    "replaceString": "<div data-zt-opening=\"1\"></div>",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  }
+]

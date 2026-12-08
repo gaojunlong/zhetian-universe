@@ -1,0 +1,553 @@
+/* 楼层顶部操作区（分支切换 + 删除回退按钮） */
+.dl-mes-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.dl-mes-del-btn {
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #9ba3b8;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.dl-mes-del-btn:hover,
+.dl-mes-del-btn:active {
+  border-color: rgba(226, 83, 83, 0.6);
+  background: rgba(226, 83, 83, 0.16);
+  color: #ffb4b4;
+}
+
+
+/* SillyTavern 原生主题变量兜底（供故事神谕、柏宝书等拓展继承配色与字号） */
+:root {
+  --SmartThemeBodyColor: #e8ebf4;
+  --SmartThemeEmColor: #c8d0e0;
+  --SmartThemeUnderlineColor: #e8c25a;
+  --SmartThemeQuoteColor: #8ab4f8;
+  --SmartThemeBlurTintColor: rgba(20, 22, 30, 0.94);
+  --SmartThemeChatTintColor: rgba(18, 20, 28, 0.92);
+  --SmartThemeUserMesBlurTintColor: rgba(32, 38, 54, 0.88);
+  --SmartThemeBotMesBlurTintColor: rgba(24, 26, 36, 0.92);
+  --SmartThemeBorderColor: rgba(255, 255, 255, 0.14);
+  --SmartThemeBlurStrength: 10px;
+  --SmartThemeCheckboxTickColor: #e8c25a;
+  --black30a: rgba(0, 0, 0, 0.3);
+  --mainFontSize: 15px;
+  --monoFontFamily: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+
+/* 单层楼层内联编辑按钮与编辑框 */
+.dl-mes-edit-btn {
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #b4bdd2;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.dl-mes-edit-btn:hover,
+.dl-mes-edit-btn:active {
+  border-color: rgba(232, 194, 90, 0.55);
+  background: rgba(232, 194, 90, 0.14);
+  color: #fff2c2;
+}
+.dl-mes-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.dl-mes-edit-area {
+  width: 100%;
+  min-height: 300px;
+  height: 46vh;
+  height: 46dvh;
+  max-height: 68vh;
+  max-height: 68dvh;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 194, 90, 0.45);
+  background: rgba(10, 12, 18, 0.86);
+  color: #edf0f7;
+  font-size: 13.5px;
+  line-height: 1.6;
+  resize: vertical;
+  font-family: inherit;
+}
+.dl-mes-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+
+/* 故事神谕与第三方拓展移动端防闪烁 + 标题栏双行规整 */
+#so-window,
+#so-window.so-opening,
+[class*="bbs-"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#so-window {
+  background-color: #161822 !important;
+}
+#so-window.so-opening {
+  animation: none !important;
+}
+#so-window #so-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 5px !important;
+  padding: 8px 10px !important;
+}
+#so-window #so-header-btns {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 2px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+}
+#so-window #so-header-btns > .so-iconbtn,
+#so-window #so-header-btns > .so-tools-wrap > .so-iconbtn {
+  width: 32px !important;
+  min-width: 28px !important;
+  max-width: 36px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 !important;
+  flex: 0 1 32px !important;
+  font-size: 14px !important;
+}
+#so-window #so-header-btns .so-hdr-div {
+  width: 1px !important;
+  min-width: 1px !important;
+  margin: 0 1px !important;
+  flex: 0 0 1px !important;
+}
+#so-wand-recenter,
+#extensionsMenu [id^="so-wand-re"] {
+  display: none !important;
+}
+
+/* 快捷栏「按钮开关」按钮与管理弹窗 */
+.dl-script-filter-trigger {
+  background: var(--accent-soft, rgba(232, 194, 90, 0.14)) !important;
+  border-color: var(--accent-border, rgba(232, 194, 90, 0.45)) !important;
+  color: var(--accent) !important;
+  font-weight: 600;
+}
+.dl-btn-filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 56vh;
+  max-height: 56dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 6px 2px;
+}
+.dl-btn-filter-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+.dl-btn-filter-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dl-btn-filter-item-name {
+  font-size: 13px;
+  color: var(--text);
+  word-break: break-all;
+}
+.dl-btn-filter-item-src {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+
+/* 历史楼层折叠提示条（默认仅渲染最近 10 层，保持长档流畅） */
+.dl-fold-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: rgba(232, 194, 90, 0.08);
+  border: 1px dashed rgba(232, 194, 90, 0.35);
+}
+.dl-fold-info {
+  font-size: 12px;
+  color: #cfd6e8;
+}
+.dl-fold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dl-fold-banner-bottom {
+  margin-top: 10px;
+  margin-bottom: 6px;
+}
+
+/* 视口外池化休眠的前端 HTML 沙箱占位容器（锁定像素高度防止滚动跳动） */
+.dl-th-parked {
+  width: 100%;
+  min-height: 48px;
+  margin: 6px 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+  user-select: none;
+}
+.dl-th-parked-label {
+  font-size: 12px;
+  color: var(--muted, #8e96aa);
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+
+/* API 多套连接配置切换栏 */
+.dl-api-profile-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+.dl-api-profile-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+/* 发送层数快捷选项 */
+.dl-sf-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 发送预览分项 Token 统计卡片 */
+.dl-pr-preview-stats {
+  border: 1px solid rgba(110, 168, 254, 0.35);
+  background: rgba(110, 168, 254, 0.08);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dl-pr-stats-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dl-pr-stat-pill {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.dl-pr-stats-top-title {
+  font-size: 11px;
+  color: var(--muted);
+}
+.dl-pr-stats-top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dl-pr-stats-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.dl-pr-stats-top-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.dl-pr-stats-top-size {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 正则管理弹窗 (#regex-modal) 布局与移动端主从切换 ===== */
+#rx-split {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 12px;
+  overflow: hidden;
+}
+#rx-list,
+#rx-split .dl-pr-editor {
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+#rx-split .dl-pr-mobile-back { display: none; margin-bottom: 8px; }
+.dl-rx-editor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dl-rx-editor-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+.dl-rx-editor-body label.dl-check-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.dl-rx-editor-body textarea,
+.dl-rx-editor-body input[type="text"],
+.dl-rx-editor-body input[type="number"],
+.dl-rx-editor-body select {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.dl-rx-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+}
+.dl-rx-row.selected {
+  border-color: var(--accent);
+  background: rgba(232, 194, 90, 0.1);
+}
+.dl-rx-row.is-disabled {
+  opacity: 0.58;
+}
+.dl-rx-row input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+}
+.dl-rx-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dl-rx-row-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dl-rx-row-meta {
+  font-size: 11.5px;
+  color: var(--muted, #9aa4b2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dl-rx-row-ops {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 3px;
+}
+.dl-rx-row-ops .dl-btn-sm {
+  padding: 3px 7px;
+  font-size: 12px;
+  min-width: 26px;
+}
+.dl-rx-search-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.dl-rx-search-bar input[type="text"] {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  #rx-split {
+    grid-template-columns: 1fr;
+  }
+  #rx-split .dl-pr-editor { display: none; }
+  #rx-split.editing #rx-list { display: none; }
+  #rx-split.editing .dl-pr-editor { display: block; }
+  #rx-split.editing .dl-pr-mobile-back { display: inline-flex; }
+}
+
+/* 楼层调用数据（运行时间与耗时，位于角色名与编辑按钮之间） */
+.dl-mes-call-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 2px;
+  margin-right: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+/* MVU 额外模型解析配置防换行错位与按钮防溢出 */
+#mvu-extra-box {
+  overflow: visible;
+  box-sizing: border-box;
+}
+#mvu-extra-box .dl-wb-grid {
+  align-items: end;
+}
+#mvu-extra-box .dl-wb-grid label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mvu-extra-box .dl-wb-grid input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#btn-mvu-reparse {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  text-align: center;
+}
+
+/* 双马尾插件未检测到 #qr--bar 时会向 #send_form 插入快捷条，手机端会挤窄输入框；快捷栏已自带入口故隐藏 */
+#send_form > #tt-custom-qr-strip { display: none !important; }
+
+/* 进击的巨人状态栏：彻底消除 setOpen 先显示后强制重排触发 opacity 1->0->1 导致的展开/切页闪烁 */
+#aot-root .aot-panel,
+#aot-root .aot-panel.aot-panel-in,
+#aot-root .aot-page,
+#aot-root .aot-page-in {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* /hide 隐藏楼层视觉标记（柏宝书 / 总结插件归档楼层） */
+.mes.dl-mes-system-hidden {
+  opacity: 0.72;
+  border-left: 2px dashed rgba(148, 163, 184, 0.38);
+}
+.dl-mes-hidden-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  margin-left: 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted, #94a3b8);
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  flex-shrink: 0;
+}
+
+/* 省电降温模式：关闭高耗能毛玻璃合成层，并将常驻无限动画收敛为单次瞬时落位（保证入场 forwards 终态正常可见且零持续重绘） */
+html[data-dl-powersave="1"],
+html[data-dl-powersave="1"] *,
+html[data-dl-powersave="1"] *::before,
+html[data-dl-powersave="1"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+/* 后台保活驻留期：暂停全部主界面 CSS 动画合成，仅保留 JS 流式网络接收，大幅降低切后台与锁屏发热 */
+html[data-dl-bg="1"] *,
+html[data-dl-bg="1"] *::before,
+html[data-dl-bg="1"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* 静态阅读空闲自动休眠（满 4 秒无触控/滚动自动冻结背景常驻循环动画，释放手机 LTPO 1~10Hz 降频；触屏瞬时恢复） */
+html[data-dl-idle="1"]:not([data-dl-powersave="1"]) #dl-root *,
+html[data-dl-idle="1"]:not([data-dl-powersave="1"]) #dl-root *::before,
+html[data-dl-idle="1"]:not([data-dl-powersave="1"]) #dl-root *::after,
+html[data-dl-idle="1"]:not([data-dl-powersave="1"]) #sheld .mes:not([data-dl-streaming="1"]):not(.TH-streaming) *,
+html[data-dl-idle="1"]:not([data-dl-powersave="1"]) #sheld .mes:not([data-dl-streaming="1"]):not(.TH-streaming) *::before,
+html[data-dl-idle="1"]:not([data-dl-powersave="1"]) #sheld .mes:not([data-dl-streaming="1"]):not(.TH-streaming) *::after {
+  animation-play-state: paused !important;
+}
+

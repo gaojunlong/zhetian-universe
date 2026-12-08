@@ -1,0 +1,273 @@
+{
+  "cardId": "zhetian_default",
+  "builtin": true,
+  "name": "遮天宇宙",
+  "spec": "chara_card_v3",
+  "character_version": "best 0.95",
+  "creator": "TavernWeave Card+ Remaster",
+  "description": "《完美世界》《遮天》《圣墟》三部曲全九大纪元（帝落·仙古·乱古·神话·太古·荒古·遮天·断层·圣墟）深度纪传体模拟沙盒角色卡。搭载 6,400 条世界书条目，其中 168 条为单本原著考据百科（5,480 章逐章即开即关防剧透窗口 + 永久蝴蝶效应与万古定数铁律）、三轴独立本源系统（种族 × 血脉 × 体质）、396 个群像镜头、792 幅双画风立绘与可替换头像、18 枚古器玉印、四级缩放深空星海舆图与六款遮天圣物皮肤。",
+  "personality": "",
+  "scenario": "",
+  "first_mes": "<五色祭坛开局>",
+  "alternate_greetings": [
+    "<content>\n<story era=\"遮天\" act=\"第一幕\" loc=\"地球·泰山玉皇顶\" time=\"西历二零一零年五月·黄昏\">星空中的青铜巨棺</story>\n<scene loc=\"泰山玉皇顶\" time=\"暮色四合·风雷骤起\">夕阳将残破的封禅古坛染上一层暗沉的血金，远天黑云翻涌，九条长达百丈的庞大龙尸拉着一口绿锈斑驳的青铜巨棺，正自无垠星海破空坠来。</scene>\n泰山顶上的碎石在沉闷的轰鸣中寸寸龟裂，五色祭坛深处的古老刻痕一寸寸亮起蒙蒙神霞。\n{叶凡}「退后！山巅的地面在塌陷，那口青铜棺椁绝非人世之物！」\n{周毅}「都往这边靠！小心脚下，石缝还在往外裂。」\n一股浩瀚苍凉的域外吸力自五色祭坛腾起，星空彼岸的未知古路已在脚下洞开。\n</content>",
+    "<content>\n<story era=\"乱古\" act=\"第一幕\" loc=\"荒域大荒·石村\" time=\"乱古初期·破晓\">大荒石村与焦黑祭灵</story>\n<scene loc=\"大荒石村村头\" time=\"晨雾初散·兽吼隐隐\">村头那株遭雷劈得通体焦黑的老柳树静立在巨石旁，仅余的一截嫩绿柳枝在山风里轻轻摇曳，洒落下温润的清辉，将大荒深处凶禽猛兽的腥风挡在村外。</scene>\n青石坪上药鼎沸腾，族人们正搬运刚猎回的鳞兽真血，准备为村中孩童洗礼筑基。\n{石云峰}「大荒深处昨夜有太古遗种争霸，山脉崩了百里，近日狩猎切不可越过黑木林。」\n{小不点}「族长爷爷，柳树今天又长出了一片新叶子！」\n焦黑树干毫无声息，唯有那一抹嫩枝微微一颤，似有跨越纪元的眸光自岁月深处一闪而逝。\n</content>",
+    "<content>\n<story era=\"圣墟\" act=\"第一幕\" loc=\"地球·昆仑外围大漠\" time=\"后文明初期·残阳\">沙漠中的蓝色彼岸花</story>\n<scene loc=\"西部大漠戈壁\" time=\"落日如血·黄沙漫卷\">干涸的沙海深处骤然绽开成片妖艳的蓝色彼岸花，空气里浮动着令人血气躁动的奇异花粉，远方昆仑山脉在暮霭中显露出青铜浇铸般的冷冽轮廓。</scene>\n古旧越野车停在风蚀岩下，沙丘尽头隐约传来沉闷如雷的巨兽喘息声。\n{楚风}「荒漠无水源，怎么会在一夜之间开满这种蓝花？连通讯信号都被某种磁场截断了。」\n风沙掠过脚边一块毫不起眼的灰扑扑石罐残影，天地复苏的第一缕涟漪正悄然扩散。\n</content>"
+  ],
+  "mes_example": "",
+  "system_prompt": "",
+  "post_history_instructions": "",
+  "tags": [
+    "遮天",
+    "完美世界",
+    "圣墟",
+    "遮天三部曲",
+    "MVU",
+    "九大纪元",
+    "星海舆图"
+  ],
+  "depth_prompt": {
+    "prompt": "",
+    "depth": 4,
+    "role": "system"
+  },
+  "worldbookName": "遮天宇宙_best 0.95",
+  "worldbookCount": 6400,
+  "regexCount": 4,
+  "extensions": {
+    "talkativeness": "0.5",
+    "fav": false,
+    "world": "遮天宇宙_best 0.95",
+    "depth_prompt": {
+      "prompt": "",
+      "depth": 4,
+      "role": "system"
+    }
+  },
+  "scripts": [
+    {
+      "index": 0,
+      "id": "b1010000-7400-4000-8000-000000000001",
+      "name": "mvu",
+      "file": "data/scripts/z00.js",
+      "enabled": true,
+      "sizeBytes": 5021,
+      "info": "MVU 变量框架加载器（国内 testingcf 镜像优先，连接报错自动回退全球源；配全球备用手动开关）",
+      "data": {},
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "重新读取初始变量",
+            "visible": false
+          },
+          {
+            "name": "重新处理变量",
+            "visible": false
+          },
+          {
+            "name": "清除旧楼层变量",
+            "visible": false
+          },
+          {
+            "name": "快照楼层",
+            "visible": false
+          },
+          {
+            "name": "重演楼层",
+            "visible": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "id": "b1010000-7400-4000-8000-000000000002",
+      "name": "mvu（全球备用）",
+      "file": "data/scripts/z01.js",
+      "enabled": false,
+      "sizeBytes": 4996,
+      "info": "海外网络环境备用直连 MVU 加载器（默认关闭，仅在主加载器受阻时手动切换）",
+      "data": {},
+      "button": {
+        "enabled": true,
+        "buttons": []
+      }
+    },
+    {
+      "index": 2,
+      "id": "b1010000-7400-4000-8000-000000000003",
+      "name": "遮天扩展包",
+      "file": "data/scripts/z02.js",
+      "enabled": true,
+      "sizeBytes": 41970,
+      "info": "八大叙事核心与四大金手指热插拔注册包（挂入 /叙事核心 与 /金手指）",
+      "data": {},
+      "button": {
+        "enabled": true,
+        "buttons": []
+      }
+    },
+    {
+      "index": 3,
+      "id": "b1010000-7400-4000-8000-000000000004",
+      "name": "遮天宇宙ZOD",
+      "file": "data/scripts/z03.js",
+      "enabled": true,
+      "sizeBytes": 292338,
+      "info": "五层 ZOD 变量底座、三轴本源派生、万古定数铁律压缩与四大跨楼把关器",
+      "data": {},
+      "button": {
+        "enabled": true,
+        "buttons": []
+      }
+    },
+    {
+      "index": 4,
+      "id": "b1010000-7400-4000-8000-000000000005",
+      "name": "遮天剧情窗口",
+      "file": "data/scripts/z04.js",
+      "enabled": true,
+      "sizeBytes": 183852,
+      "info": "6,182 条世界书 O(1) 逐章即开即关、脏检查短路与开章蝴蝶碰撞雷达",
+      "data": {},
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "剧情窗口",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "id": "b1010000-7400-4000-8000-000000000006",
+      "name": "遮天头像",
+      "file": "data/scripts/z05.js",
+      "enabled": true,
+      "sizeBytes": 245248,
+      "info": "396 个镜头、792 幅双画风立绘。圆框按镜头裁剪，单人画风与上传头像保存在本机浏览器。",
+      "data": {},
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "头像工坊",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "id": "b1010000-7400-4000-8000-000000000007",
+      "name": "遮天开局",
+      "file": "data/scripts/z06.js",
+      "enabled": true,
+      "sizeBytes": 625827,
+      "info": "0 楼九龙拉棺封面、30 槽道果存档、五色祭坛八步建档与只读青铜道籍拓片",
+      "data": {},
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "重新开局",
+            "visible": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "id": "b1010000-7400-4000-8000-000000000008",
+      "name": "遮天楼层",
+      "file": "data/scripts/z07.js",
+      "enabled": true,
+      "sizeBytes": 141467,
+      "info": "十类遮天语义卡片渲染、角色台词头像自动挂载与近 3 层补丁发送裁剪",
+      "data": {},
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "重绘楼层",
+            "visible": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "id": "b1010000-7400-4000-8000-000000000009",
+      "name": "遮天道卷状态栏",
+      "file": "data/scripts/z08.js",
+      "enabled": true,
+      "sizeBytes": 641237,
+      "info": "六款圣物皮肤、轮海动态水位镜、盘坐五秘境内景、岁月长河碑卷与四级缩放星图",
+      "data": {},
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "天机道卷",
+            "visible": true
+          }
+        ]
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "script": "mvu",
+      "name": "重新读取初始变量",
+      "visible": false
+    },
+    {
+      "script": "mvu",
+      "name": "重新处理变量",
+      "visible": false
+    },
+    {
+      "script": "mvu",
+      "name": "清除旧楼层变量",
+      "visible": false
+    },
+    {
+      "script": "mvu",
+      "name": "快照楼层",
+      "visible": false
+    },
+    {
+      "script": "mvu",
+      "name": "重演楼层",
+      "visible": false
+    },
+    {
+      "script": "遮天剧情窗口",
+      "name": "剧情窗口",
+      "visible": true
+    },
+    {
+      "script": "遮天头像",
+      "name": "头像工坊",
+      "visible": true
+    },
+    {
+      "script": "遮天开局",
+      "name": "重新开局",
+      "visible": false
+    },
+    {
+      "script": "遮天楼层",
+      "name": "重绘楼层",
+      "visible": false
+    },
+    {
+      "script": "遮天道卷状态栏",
+      "name": "天机道卷",
+      "visible": true
+    }
+  ]
+}

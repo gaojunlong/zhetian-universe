@@ -1,0 +1,9 @@
+{
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "baseApkVersionName": "1.0.0",
+  "baseApkUrl": "",
+  "baseApkSize": 0,
+  "shimBase": "4.12.2",
+  "packageName": "com.zhetian.universe.app"
+}
