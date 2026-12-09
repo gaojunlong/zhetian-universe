@@ -1,5 +1,5 @@
 // sw-rev: 20261128-stage-c
-// Service Worker (v1.0.0):
+// Service Worker (v1.0.1):
 // 1. 将 IndexedDB 中已安装的 SillyTavern 第三方拓展挂载到 /scripts/extensions/third-party/<id>/...
 //    带内存缓存 + IDB 句柄失效自动重连重试，避免 Android WebView 下连续加载 30+ 模块时触发 500/加载失败。
 // 2. 对拓展动态/静态导入的未命中本地文件的 /scripts/*.js，按扫描到的具名导入符号动态生成安全兜底 ESM 模块，避免 404 崩溃。

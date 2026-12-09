@@ -2,10 +2,10 @@
  * 预设管理与提示词编辑弹窗模块（解耦自 app.js）
  */
 
-import { bus, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.0';
-import { estimateTokens } from '../core/prompt-pipeline.js?v=1.0.0';
-import { isPresetPlaceholderPrompt, exportToSillyTavernPreset } from '../shim/preset-engine.js?v=1.0.0';
-import { escapeHtml } from '../app/helpers.js?v=1.0.0';
+import { bus, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.1';
+import { estimateTokens } from '../core/prompt-pipeline.js?v=1.0.1';
+import { isPresetPlaceholderPrompt, exportToSillyTavernPreset } from '../shim/preset-engine.js?v=1.0.1';
+import { escapeHtml } from '../app/helpers.js?v=1.0.1';
 
 function debounce(fn, wait = 120) {
   let timer = null;

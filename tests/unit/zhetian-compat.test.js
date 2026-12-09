@@ -11,18 +11,20 @@ import {
   BUNDLED_EXTRA_CARDS,
   BUNDLED_ZHETIAN_CARD_ID,
   getBundledExtraCard,
-} from '../../public/core/card-manager.js?v=1.0.0';
-import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.0';
-import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.0';
-import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.0';
+} from '../../public/core/card-manager.js?v=1.0.1';
+import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.1';
+import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.1';
+import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.1';
 import {
   ZHETIAN_UI_PREFS_KEY,
   ZHETIAN_MVU_UPDATE_ENDED_EVENT,
   ensureZhetianMobilePrefs,
   prepareZhetianCrossEraTransition,
+  mergeZhetianEntryList,
+  compactZhetianStatData,
   initZhetianAppCompat,
   closeTopZhetianLayer,
-} from '../../public/compat/zhetian-app-compat.js?v=1.0.0';
+} from '../../public/compat/zhetian-app-compat.js?v=1.0.1';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -560,4 +562,32 @@ test('Case 7: prepareZhetianCrossEraTransition lets E0->E1 seal_cross_era pass z
   assert.equal(guarded.主角.行囊重宝['太古天命神源母石']?.数量, 1, 'original item must remain intact');
   assert.equal(guarded.主角.行囊重宝['封身仙源'], undefined, 'temporary alias must be consumed cleanly');
   assert.equal(ZHETIAN_MVU_UPDATE_ENDED_EVENT, 'mag_variable_update_ended');
+});
+
+test('Case 8: mergeZhetianEntryList & compactZhetianStatData merge same-origin scriptures/arts while preserving unrelated items and protected tokens', () => {
+  assert.deepEqual(
+    mergeZhetianEntryList(['《原始真解 初》', '《原始真解 中》', '《原始真解 高》']),
+    ['《原始真解（初·中·高）》']
+  );
+  assert.deepEqual(
+    mergeZhetianEntryList(['《原始真解（初·中）》', '《原始真解 高》', '道经·轮海卷', '道经·道宫卷']),
+    ['《原始真解（初·中·高）》', '道经（轮海卷·道宫卷）']
+  );
+  assert.deepEqual(
+    mergeZhetianEntryList(['道经·轮海卷', '西皇经·道宫卷', '八禁', '驻足神禁']),
+    ['道经·轮海卷', '西皇经·道宫卷', '八禁', '驻足神禁']
+  );
+
+  const vars = {
+    stat_data: {
+      主角: {
+        主修经文: ['《原始真解 初》', '《原始真解 中》', '《原始真解 高》', '不灭经'],
+        掌握秘术与宝术: ['鲲鹏宝术·初窥', '鲲鹏宝术·大成', '驻足神禁'],
+      },
+    },
+  };
+  assert.equal(compactZhetianStatData(vars), true);
+  assert.deepEqual(vars.stat_data.主角.主修经文, ['《原始真解（初·中·高）》', '不灭经']);
+  assert.deepEqual(vars.stat_data.主角.掌握秘术与宝术, ['鲲鹏宝术（初窥·大成）', '驻足神禁']);
+  assert.equal(compactZhetianStatData(vars), false, 'second pass must be idempotent');
 });

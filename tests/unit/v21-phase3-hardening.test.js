@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.0';
-import { toOfficialEntry } from '../../public/shim/worldbook/entry-normalizer.js?v=1.0.0';
-import { LazyWorldbookEngine } from '../../public/shim/worldbook-engine.js?v=1.0.0';
-import { initDlseAppCompat } from '../../public/compat/dlse-app-compat.js?v=1.0.0';
-import { FULL_BACKUP_FORMAT, restoreFullBackupPayload } from '../../public/core/full-backup.js?v=1.0.0';
+import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.1';
+import { toOfficialEntry } from '../../public/shim/worldbook/entry-normalizer.js?v=1.0.1';
+import { LazyWorldbookEngine } from '../../public/shim/worldbook-engine.js?v=1.0.1';
+import { initDlseAppCompat } from '../../public/compat/dlse-app-compat.js?v=1.0.1';
+import { FULL_BACKUP_FORMAT, restoreFullBackupPayload } from '../../public/core/full-backup.js?v=1.0.1';
 
 test('repairDouluoChatStateIfDamaged strictly returns { repaired: false } for non-douluo_default card even if name contains 斗罗', async () => {
   const shim = new TavernShimRuntime({

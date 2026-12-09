@@ -1,8 +1,8 @@
 /**
- * 运行日志查看与导出弹窗（v1.0.0：支持按 10 分钟活跃时间桶浏览、原生后端日志合并与一键导出）
+ * 运行日志查看与导出弹窗（v1.0.1：支持按 10 分钟活跃时间桶浏览、原生后端日志合并与一键导出）
  */
 
-import { logger } from '../core/logger.js?v=1.0.0';
+import { logger } from '../core/logger.js?v=1.0.1';
 
 async function copyText(str) {
   try {
@@ -39,7 +39,7 @@ function downloadTxt(filename, content) {
   setTimeout(() => URL.revokeObjectURL(url), 1200);
 }
 
-export function setupLogModal({ appVersion = '1.0.0' } = {}) {
+export function setupLogModal({ appVersion = '1.0.1' } = {}) {
   const openBtn = document.getElementById('btn-logs');
   const errDot = document.getElementById('log-err-badge');
   const modal = document.getElementById('log-modal');

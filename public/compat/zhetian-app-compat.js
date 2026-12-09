@@ -21,6 +21,119 @@ export const ZHETIAN_UI_PREFS_KEY = 'zt_ui_prefs_v1';
 export const ZHETIAN_MVU_UPDATE_ENDED_EVENT = 'mag_variable_update_ended';
 const ZHETIAN_ERA_RE = /^E[0-8]$/;
 const ZHETIAN_EXACT_FUEL_RE = /^(?:神源|仙源|封身神源|封身仙源)$/;
+const ZHETIAN_PROTECTED_TOKENS = new Set(['八禁', '神禁', '偶入神禁', '驻足神禁']);
+
+function parseZhetianEntry(raw) {
+  const original = String(raw ?? '').trim();
+  if (!original) return null;
+  if (ZHETIAN_PROTECTED_TOKENS.has(original)) {
+    return { original, wrapped: false, base: original, parts: [], locked: true };
+  }
+  const wrapped = /^《.+》$/.test(original);
+  const inner = wrapped ? original.slice(1, -1).trim() : original;
+
+  // 1) 括号后缀：如 原始真解（初·中） / 斗字秘(大成) / 《原始真解（初·中）》
+  const parenMatch = /^([^（(【\s]{2,}?)\s*[（(【]([^）)】]+)[）)】]$/.exec(inner);
+  if (parenMatch) {
+    const base = parenMatch[1].trim();
+    const parts = parenMatch[2].split(/[·•・\/、,，|]+/).map((s) => s.trim()).filter(Boolean);
+    if (base.length >= 2 && parts.length > 0) {
+      return { original, wrapped, base, parts, locked: false };
+    }
+  }
+
+  // 2) 分隔符或空格后缀：如 原始真解 初 / 道经·轮海卷 / 原始真解：神引篇 / 鲲鹏宝术-大成
+  const delimMatch = /^([^\s·•・:：—\-/（(【]{2,}?)(?:\s*[·•・:：—\-/]\s*|\s+)(.+)$/.exec(inner);
+  if (delimMatch) {
+    const base = delimMatch[1].trim();
+    const tail = delimMatch[2].trim();
+    if (base.length >= 2 && tail.length > 0 && tail.length <= 24) {
+      const parts = tail.split(/[·•・\/、,，|]+/).map((s) => s.trim()).filter(Boolean);
+      if (parts.length > 0) {
+        return { original, wrapped, base, parts, locked: false };
+      }
+    }
+  }
+
+  return { original, wrapped, base: inner, parts: [], locked: false };
+}
+
+/**
+ * 合并《遮天宇宙》同源经文/秘术条目，防止数组因 AI 重复 /- 追加而膨胀：
+ * - 例如 ['《原始真解 初》', '《原始真解 中》', '《原始真解 高》'] -> ['《原始真解（初·中·高）》']
+ * - 例如 ['道经·轮海卷', '道经·道宫卷'] -> ['道经（轮海卷·道宫卷）']
+ * - 单条不改写原样；完全不相关的条目保持独立；保护 八禁/驻足神禁 等原卡检测关键词。
+ */
+export function mergeZhetianEntryList(list) {
+  if (!Array.isArray(list) || list.length <= 1) {
+    return Array.isArray(list) ? list.map((x) => String(x ?? '').trim()).filter(Boolean) : [];
+  }
+  const groups = new Map();
+  const order = [];
+  for (const raw of list) {
+    const parsed = parseZhetianEntry(raw);
+    if (!parsed) continue;
+    const key = parsed.locked ? `__locked__:${parsed.original}` : parsed.base;
+    let g = groups.get(key);
+    if (!g) {
+      g = {
+        base: parsed.base,
+        wrapped: parsed.wrapped,
+        originals: [],
+        parts: [],
+        partSet: new Set(),
+        locked: parsed.locked,
+      };
+      groups.set(key, g);
+      order.push(key);
+    }
+    if (parsed.wrapped) g.wrapped = true;
+    if (!g.originals.includes(parsed.original)) {
+      g.originals.push(parsed.original);
+    }
+    for (const p of parsed.parts) {
+      if (!g.partSet.has(p)) {
+        g.partSet.add(p);
+        g.parts.push(p);
+      }
+    }
+  }
+
+  const out = [];
+  for (const key of order) {
+    const g = groups.get(key);
+    if (!g) continue;
+    if (g.locked || g.originals.length === 1) {
+      out.push(g.originals[0]);
+      continue;
+    }
+    if (g.parts.length === 0) {
+      out.push(g.wrapped ? `《${g.base}》` : g.base);
+      continue;
+    }
+    const mergedInner = `${g.base}（${g.parts.join('·')}）`;
+    out.push(g.wrapped ? `《${mergedInner}》` : mergedInner);
+  }
+  return out;
+}
+
+/**
+ * 在 MVU 变量结算时对 主修经文 / 掌握秘术与宝术 做无损同类归并，返回是否发生压缩。
+ */
+export function compactZhetianStatData(vars) {
+  const zj = vars?.stat_data?.主角;
+  if (!zj || typeof zj !== 'object') return false;
+  let changed = false;
+  for (const field of ['主修经文', '掌握秘术与宝术']) {
+    if (!Array.isArray(zj[field]) || zj[field].length <= 1) continue;
+    const merged = mergeZhetianEntryList(zj[field]);
+    if (merged.length !== zj[field].length || merged.some((v, i) => v !== zj[field][i])) {
+      zj[field] = merged;
+      changed = true;
+    }
+  }
+  return changed;
+}
 
 /**
  * 宿主层跨纪元 MVU 放行兼容：
@@ -320,13 +433,20 @@ export function initZhetianAppCompat({
     }
   });
 
-  // 在 z03.js VARIABLE_UPDATE_ENDED 之前优先介入，兜底放行合法前向跨纪元（含非精确命名神源/仙源道具与缺失通行票场景）
+  // 在 z03.js VARIABLE_UPDATE_ENDED 之前优先介入：
+  // 1) 兜底放行合法前向跨纪元（含非精确命名神源/仙源道具与缺失通行票场景）
+  // 2) 自动归并 主修经文 / 掌握秘术与宝术 中的同源分卷/进阶重复条目
   if (bus && typeof bus.on === 'function') {
     const crossHandler = (vars, before) => {
       try {
         prepareZhetianCrossEraTransition(vars, before, win);
       } catch (err) {
         console.warn('[ZhetianCompat] 跨纪元 MVU 兼容放行失败:', err);
+      }
+      try {
+        compactZhetianStatData(vars);
+      } catch (err) {
+        console.warn('[ZhetianCompat] 经文秘术同源归并失败:', err);
       }
     };
     const handle = bus.on(ZHETIAN_MVU_UPDATE_ENDED_EVENT, crossHandler, { first: true });

@@ -4,7 +4,7 @@
 import {
   getSendRecentFloorsSetting,
   setSendRecentFloorsSetting,
-} from '../core/prompt-pipeline.js?v=1.0.0';
+} from '../core/prompt-pipeline.js?v=1.0.1';
 
 const SCRIPT_BAR_STORAGE_KEY = 'dl_app_show_script_bar';
 

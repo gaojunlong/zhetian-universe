@@ -4,12 +4,12 @@
  * ScriptTree 管理、变量存储、OpenAI 兼容流式请求及本地 /api/worldinfo/get 与 /api/images/upload 拦截。
  */
 
-import { bus, IFRAME_EVENTS, TAVERN_EVENTS } from './event-bus.js?v=1.0.0';
-import { MvuPipeline } from '../core/mvu-pipeline.js?v=1.0.0';
-import { LlmClient } from '../core/llm-client.js?v=1.0.0';
-import { PromptPipeline } from '../core/prompt-pipeline.js?v=1.0.0';
-import { installLocalApiFetchInterceptor } from '../core/local-api-proxy.js?v=1.0.0';
-import { kvStore, extractChatPreviewSnippet } from '../core/storage-idb.js?v=1.0.0';
+import { bus, IFRAME_EVENTS, TAVERN_EVENTS } from './event-bus.js?v=1.0.1';
+import { MvuPipeline } from '../core/mvu-pipeline.js?v=1.0.1';
+import { LlmClient } from '../core/llm-client.js?v=1.0.1';
+import { PromptPipeline } from '../core/prompt-pipeline.js?v=1.0.1';
+import { installLocalApiFetchInterceptor } from '../core/local-api-proxy.js?v=1.0.1';
+import { kvStore, extractChatPreviewSnippet } from '../core/storage-idb.js?v=1.0.1';
 import {
   MVU_HOT_WINDOW_FLOORS,
   bumpFloorRevision,
@@ -21,16 +21,16 @@ import {
   loadChatChunkedSyncFallback,
   hydrateFullChatRecordAsync,
   deleteChatChunkedAsync,
-} from '../core/chat-cold-store.js?v=1.0.0';
-import { DEFAULT_CARD_ID, getCardStoragePrefix, rewriteScriptVendorImports } from '../core/card-manager.js?v=1.0.0';
-import { PersonaManager } from '../core/persona-manager.js?v=1.0.0';
+} from '../core/chat-cold-store.js?v=1.0.1';
+import { DEFAULT_CARD_ID, getCardStoragePrefix, rewriteScriptVendorImports } from '../core/card-manager.js?v=1.0.1';
+import { PersonaManager } from '../core/persona-manager.js?v=1.0.1';
 import {
   PresetEngine,
   evaluatePresetMacros,
   isPresetNormalPrompt,
   isPresetPlaceholderPrompt,
   isPresetSystemPrompt,
-} from './preset-engine.js?v=1.0.0';
+} from './preset-engine.js?v=1.0.1';
 
 const API_CFG_KEY = 'dl_app_api_config';
 const CHAT_STORE_PREFIX = 'dl_app_chat:';
@@ -215,8 +215,8 @@ import {
   extractReasoningFromText,
   repairUnclosedDisplayTags,
   stripHiddenDisplayTags,
-} from './tavern/formatters.js?v=1.0.0';
-import { installTavernGlobals } from './tavern/globals-bridge.js?v=1.0.0';
+} from './tavern/formatters.js?v=1.0.1';
+import { installTavernGlobals } from './tavern/globals-bridge.js?v=1.0.1';
 
 export { formatMarkdownToHtml, extractReasoningFromText };
 
@@ -3153,7 +3153,7 @@ export class TavernShimRuntime {
         && !(Array.isArray(config.tools) && config.tools.length > 0)
       ) {
         const baseVars = this.mvuPipeline?.findBaseVariables?.(this.chat.length - 1);
-        const repaired = this.mvuPipeline ? (await import('../core/mvu-pipeline.js?v=1.0.0')).repairUpdateVariableBlock(reply, baseVars?.stat_data || null) : null;
+        const repaired = this.mvuPipeline ? (await import('../core/mvu-pipeline.js?v=1.0.1')).repairUpdateVariableBlock(reply, baseVars?.stat_data || null) : null;
         if (repaired?.hasBlock) reply = repaired.normalizedBlock || repaired.text;
       }
       if (isScriptGen) {

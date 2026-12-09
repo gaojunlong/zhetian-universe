@@ -12,7 +12,7 @@
  *    并支持 Uint8Array / ArrayBuffer / Blob / Date / Map / Set 的无损序列化与反序列化。
  */
 
-import { stripWorkshopDataFromBackup } from './workshop-tracker.js?v=1.0.0';
+import { stripWorkshopDataFromBackup } from './workshop-tracker.js?v=1.0.1';
 
 export const FULL_BACKUP_FORMAT_V1 = 'gugu-full-backup-v1';
 export const FULL_BACKUP_FORMAT = 'gugu-full-backup-v2';
@@ -512,7 +512,7 @@ export async function buildFullBackupPayload({
   kvStore,
   localStorageRef = (typeof localStorage !== 'undefined' ? localStorage : null),
   indexedDBRef = (typeof indexedDB !== 'undefined' ? indexedDB : null),
-  appVersion = '1.0.0',
+  appVersion = '1.0.1',
   includePluginDbs = true,
   includeLargeMediaDbs = true,
   onProgress = null,

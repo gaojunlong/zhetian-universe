@@ -5,16 +5,16 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.0';
-import { computeFloorSignature, computeChunkSignature } from '../../public/core/chat-cold-store.js?v=1.0.0';
-import { closeTopBaibaiLayer, ensureBaibaiShadowStyles, initBaibaiAppCompat, resetBaibaiStyleCacheForTest } from '../../public/compat/baibai-app-compat.js?v=1.0.0';
-import { ExtensionEngine } from '../../public/shim/extension-engine.js?v=1.0.0';
-import { installTavernGlobals } from '../../public/shim/tavern/globals-bridge.js?v=1.0.0';
-import { TAVERN_EVENTS } from '../../public/shim/event-bus.js?v=1.0.0';
-import { createChatRenderer } from '../../public/app/chat-renderer.js?v=1.0.0';
-import { installLocalApiFetchInterceptor } from '../../public/core/local-api-proxy.js?v=1.0.0';
-import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.0';
-import { initQuickBar } from '../../public/app/quick-bar.js?v=1.0.0';
+import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.1';
+import { computeFloorSignature, computeChunkSignature } from '../../public/core/chat-cold-store.js?v=1.0.1';
+import { closeTopBaibaiLayer, ensureBaibaiShadowStyles, initBaibaiAppCompat, resetBaibaiStyleCacheForTest } from '../../public/compat/baibai-app-compat.js?v=1.0.1';
+import { ExtensionEngine } from '../../public/shim/extension-engine.js?v=1.0.1';
+import { installTavernGlobals } from '../../public/shim/tavern/globals-bridge.js?v=1.0.1';
+import { TAVERN_EVENTS } from '../../public/shim/event-bus.js?v=1.0.1';
+import { createChatRenderer } from '../../public/app/chat-renderer.js?v=1.0.1';
+import { installLocalApiFetchInterceptor } from '../../public/core/local-api-proxy.js?v=1.0.1';
+import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.1';
+import { initQuickBar } from '../../public/app/quick-bar.js?v=1.0.1';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -340,8 +340,8 @@ test('P0-3: closeTopBaibaiLayer 按 3 级 Shadow DOM 顺序逐层关闭浮层，
   // 3. 核验 public/app.js 返回键链接线与 Shadow DOM 样式兜底初始化
   const appJs = fs.readFileSync(path.join(ROOT_DIR, 'public/app.js'), 'utf8');
   assert.ok(
-    appJs.includes("import { initBaibaiAppCompat, closeTopBaibaiLayer } from './compat/baibai-app-compat.js?v=1.0.0';"),
-    'app.js 必须带 ?v=1.0.0 导入 initBaibaiAppCompat 与 closeTopBaibaiLayer'
+    appJs.includes("import { initBaibaiAppCompat, closeTopBaibaiLayer } from './compat/baibai-app-compat.js?v=1.0.1';"),
+    'app.js 必须带 ?v=1.0.1 导入 initBaibaiAppCompat 与 closeTopBaibaiLayer'
   );
   assert.ok(
     appJs.includes('initBaibaiAppCompat();'),
