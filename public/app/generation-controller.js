@@ -5,10 +5,10 @@ import {
   extractReasoningFromText,
   formatMarkdownToHtml,
   replaceStreamingFrontendBlocks,
-} from '../shim/tavern/formatters.js?v=1.0.1';
-import { platform } from '../core/platform.js?v=1.0.1';
-import { isPowerSaveModeEnabled } from '../ui/api-modal.js?v=1.0.1';
-import { formatGenTime } from './helpers.js?v=1.0.1';
+} from '../shim/tavern/formatters.js?v=1.0.2';
+import { platform } from '../core/platform.js?v=1.0.2';
+import { isPowerSaveModeEnabled } from '../ui/api-modal.js?v=1.0.2';
+import { formatGenTime } from './helpers.js?v=1.0.2';
 
 export function computeStreamingScheduleDelay({ textLength = 0, lastCostMs = 0, powerSaveMode = false } = {}) {
   const len = Math.max(0, Number(textLength) || 0);

@@ -11,10 +11,10 @@ import {
   BUNDLED_EXTRA_CARDS,
   BUNDLED_ZHETIAN_CARD_ID,
   getBundledExtraCard,
-} from '../../public/core/card-manager.js?v=1.0.1';
-import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.1';
-import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.1';
-import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.1';
+} from '../../public/core/card-manager.js?v=1.0.2';
+import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.2';
+import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.2';
+import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.2';
 import {
   ZHETIAN_UI_PREFS_KEY,
   ZHETIAN_MVU_UPDATE_ENDED_EVENT,
@@ -29,7 +29,7 @@ import {
   enhanceZhetianStoryWindowPreview,
   initZhetianAppCompat,
   closeTopZhetianLayer,
-} from '../../public/compat/zhetian-app-compat.js?v=1.0.1';
+} from '../../public/compat/zhetian-app-compat.js?v=1.0.2';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -595,6 +595,39 @@ test('Case 8: mergeZhetianEntryList & compactZhetianStatData merge same-origin s
   assert.deepEqual(vars.stat_data.主角.主修经文, ['《原始真解（初·中·高）》', '不灭经']);
   assert.deepEqual(vars.stat_data.主角.掌握秘术与宝术, ['鲲鹏宝术（初窥·大成）', '驻足神禁']);
   assert.equal(compactZhetianStatData(vars), false, 'second pass must be idempotent');
+
+  // Verify long-session pruning for rumors (max 10), mails (max 20, keeping all unread), and ripples (max 12)
+  const bloatVars = {
+    stat_data: {
+      势力与大世: {
+        近期星空与平台传闻: [
+          ...Array.from({ length: 14 }, (_, i) => `传闻-${i + 1}`),
+          '传闻-14',
+        ],
+      },
+      神念传书: [
+        { 发信人: '老友A', 标题: '未读急信', 内容: '速来相见', 已读: false },
+        ...Array.from({ length: 24 }, (_, i) => ({
+          发信人: `路人${i}`,
+          标题: `旧信${i}`,
+          内容: `内容${i}`,
+          已读: true,
+        })),
+      ],
+      因果: {
+        酝酿余波: Array.from({ length: 15 }, (_, i) => ({ id: `RP-${i + 1}`, 摘要: `余波${i + 1}` })),
+      },
+    },
+  };
+  assert.equal(compactZhetianStatData(bloatVars), true);
+  assert.equal(bloatVars.stat_data.势力与大世.近期星空与平台传闻.length, 10);
+  assert.equal(bloatVars.stat_data.势力与大世.近期星空与平台传闻[0], '传闻-5');
+  assert.equal(bloatVars.stat_data.势力与大世.近期星空与平台传闻[9], '传闻-14');
+  assert.equal(bloatVars.stat_data.神念传书.length, 20);
+  assert.equal(bloatVars.stat_data.神念传书[0].标题, '未读急信', 'unread mail must never be pruned');
+  assert.equal(bloatVars.stat_data.因果.酝酿余波.length, 12);
+  assert.equal(bloatVars.stat_data.因果.酝酿余波[0].id, 'RP-4');
+  assert.equal(compactZhetianStatData(bloatVars), false, 'bloat compaction must be idempotent');
 });
 
 test('Case 9: removeCharacterFromZhetianStat & deleteZhetianRosterCharacter cleanly remove character from active/roster/encounters and refresh UI', async () => {

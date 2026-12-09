@@ -1,7 +1,7 @@
 /**
  * 多角色卡管理弹窗（导入 SillyTavern V2/V3 JSON/PNG 角色卡、切换当前卡带、删除隔离数据）
  */
-import { kvStore } from '../core/storage-idb.js?v=1.0.1';
+import { kvStore } from '../core/storage-idb.js?v=1.0.2';
 
 function escHtml(s) {
   return String(s ?? '')

@@ -1,5 +1,5 @@
 /**
- * 轻量运行日志采集器（v1.0.1：10 分钟活跃时间桶 + 自动脱敏 + IndexedDB 轮转）
+ * 轻量运行日志采集器（v1.0.2：10 分钟活跃时间桶 + 自动脱敏 + IndexedDB 轮转）
  * - 自动接管 console.log/info/warn/error 与全局未捕获异常；
  * - 写入前强制调用 maskSecrets() 脱敏 Bearer / apiKey / proxy_password；
  * - 仅在有真实活动时按 10 分钟时间桶（YYYY-MM-DD_HH-M0）异步归档至 IndexedDB，

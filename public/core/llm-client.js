@@ -4,7 +4,7 @@
  * SSE 中途错误帧与安全拦截识别、Last-Event-ID 弱网自动续传及 AbortController 生命周期管理。
  */
 
-import { bus, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.1';
+import { bus, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.2';
 
 export const STREAM_IDLE_TIMEOUT_MS = 600000; // 10 分钟（兼容长思考与无心跳假流式反代）
 

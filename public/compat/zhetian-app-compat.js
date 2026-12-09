@@ -22,6 +22,9 @@ export const ZHETIAN_MVU_UPDATE_ENDED_EVENT = 'mag_variable_update_ended';
 const ZHETIAN_ERA_RE = /^E[0-8]$/;
 const ZHETIAN_EXACT_FUEL_RE = /^(?:神源|仙源|封身神源|封身仙源)$/;
 const ZHETIAN_PROTECTED_TOKENS = new Set(['八禁', '神禁', '偶入神禁', '驻足神禁']);
+export const ZHETIAN_MAX_RUMORS = 10;
+export const ZHETIAN_MAX_MAILS = 20;
+export const ZHETIAN_MAX_RIPPLES = 12;
 const ZHETIAN_CHAP_PREFIX_MAP = {
   'Z-C': { era: '遮天', unit: '章' },
   'W-C': { era: '乱古', unit: '章' },
@@ -129,20 +132,102 @@ export function mergeZhetianEntryList(list) {
 }
 
 /**
- * 在 MVU 变量结算时对 主修经文 / 掌握秘术与宝术 做无损同类归并，返回是否发生压缩。
+ * 在 MVU 变量结算时对长局易膨胀字段做无损清理与归并，返回是否发生压缩：
+ * 1) 主修经文 / 掌握秘术与宝术：同源分卷/阶段条目自动合并
+ * 2) 势力与大世.近期星空与平台传闻：去重并保留最近 10 条
+ * 3) 神念传书：去重，超过 20 条时优先保留全部未读传书 + 最近已读传书
+ * 4) 因果.酝酿余波：按 id/摘要去重并保留最近 12 条
  */
 export function compactZhetianStatData(vars) {
-  const zj = vars?.stat_data?.主角;
-  if (!zj || typeof zj !== 'object') return false;
+  const sd = vars?.stat_data;
+  if (!sd || typeof sd !== 'object') return false;
   let changed = false;
-  for (const field of ['主修经文', '掌握秘术与宝术']) {
-    if (!Array.isArray(zj[field]) || zj[field].length <= 1) continue;
-    const merged = mergeZhetianEntryList(zj[field]);
-    if (merged.length !== zj[field].length || merged.some((v, i) => v !== zj[field][i])) {
-      zj[field] = merged;
+
+  const zj = sd.主角;
+  if (zj && typeof zj === 'object') {
+    for (const field of ['主修经文', '掌握秘术与宝术']) {
+      if (!Array.isArray(zj[field]) || zj[field].length <= 1) continue;
+      const merged = mergeZhetianEntryList(zj[field]);
+      if (merged.length !== zj[field].length || merged.some((v, i) => v !== zj[field][i])) {
+        zj[field] = merged;
+        changed = true;
+      }
+    }
+  }
+
+  // 近期星空与平台传闻：去重（保留最新）并限制上限 ZHETIAN_MAX_RUMORS
+  const sl = sd.势力与大世;
+  if (sl && Array.isArray(sl.近期星空与平台传闻) && sl.近期星空与平台传闻.length > 0) {
+    const raw = sl.近期星空与平台传闻;
+    const seen = new Set();
+    const dedupRev = [];
+    for (let i = raw.length - 1; i >= 0; i--) {
+      const s = String(raw[i] ?? '').trim();
+      if (!s || seen.has(s)) continue;
+      seen.add(s);
+      dedupRev.push(s);
+    }
+    const nextRumors = dedupRev.reverse().slice(-ZHETIAN_MAX_RUMORS);
+    if (nextRumors.length !== raw.length || nextRumors.some((v, i) => v !== raw[i])) {
+      sl.近期星空与平台传闻 = nextRumors;
       changed = true;
     }
   }
+
+  // 神念传书：去重，超限时保留全部未读 + 最新已读
+  if (Array.isArray(sd.神念传书) && sd.神念传书.length > 0) {
+    const rawMails = sd.神念传书;
+    const seenMail = new Set();
+    const dedupMails = [];
+    for (const m of rawMails) {
+      if (!m || typeof m !== 'object') continue;
+      const sig = `${String(m.发信人 || '').trim()}|${String(m.标题 || '').trim()}|${String(m.内容 || '').trim()}`;
+      if (seenMail.has(sig)) continue;
+      seenMail.add(sig);
+      dedupMails.push(m);
+    }
+    let nextMails = dedupMails;
+    if (dedupMails.length > ZHETIAN_MAX_MAILS) {
+      const unreadCount = dedupMails.filter((m) => !m.已读).length;
+      let readBudget = Math.max(0, ZHETIAN_MAX_MAILS - unreadCount);
+      const keepIdx = new Set();
+      for (let i = dedupMails.length - 1; i >= 0; i--) {
+        if (!dedupMails[i].已读) {
+          keepIdx.add(i);
+        } else if (readBudget > 0) {
+          keepIdx.add(i);
+          readBudget -= 1;
+        }
+      }
+      nextMails = dedupMails.filter((_, i) => keepIdx.has(i));
+    }
+    if (nextMails.length !== rawMails.length || nextMails.some((v, i) => v !== rawMails[i])) {
+      sd.神念传书 = nextMails;
+      changed = true;
+    }
+  }
+
+  // 因果.酝酿余波：按 id/摘要去重并保留最近 ZHETIAN_MAX_RIPPLES 条
+  const yg = sd.因果;
+  if (yg && Array.isArray(yg.酝酿余波) && yg.酝酿余波.length > 0) {
+    const rawRipples = yg.酝酿余波;
+    const seenRip = new Set();
+    const ripRev = [];
+    for (let i = rawRipples.length - 1; i >= 0; i--) {
+      const r = rawRipples[i];
+      if (!r || typeof r !== 'object') continue;
+      const sig = String(r.id || r.摘要 || '').trim();
+      if (!sig || seenRip.has(sig)) continue;
+      seenRip.add(sig);
+      ripRev.push(r);
+    }
+    const nextRipples = ripRev.reverse().slice(-ZHETIAN_MAX_RIPPLES);
+    if (nextRipples.length !== rawRipples.length || nextRipples.some((v, i) => v !== rawRipples[i])) {
+      yg.酝酿余波 = nextRipples;
+      changed = true;
+    }
+  }
+
   return changed;
 }
 

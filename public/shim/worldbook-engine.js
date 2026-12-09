@@ -1,7 +1,7 @@
-import { kvStore } from '../core/storage-idb.js?v=1.0.1';
-import { DEFAULT_CARD_ID, getCardStoragePrefix } from '../core/card-manager.js?v=1.0.1';
-import { POS_TO_TYPE, ROLE_NUM_TO_STR, toOfficialEntry } from './worldbook/entry-normalizer.js?v=1.0.1';
-import { WorldbookMatcher } from './worldbook/matcher.js?v=1.0.1';
+import { kvStore } from '../core/storage-idb.js?v=1.0.2';
+import { DEFAULT_CARD_ID, getCardStoragePrefix } from '../core/card-manager.js?v=1.0.2';
+import { POS_TO_TYPE, ROLE_NUM_TO_STR, toOfficialEntry } from './worldbook/entry-normalizer.js?v=1.0.2';
+import { WorldbookMatcher } from './worldbook/matcher.js?v=1.0.2';
 /**
  * 按需世界书引擎（精确对齐 JS-Slash-Runner 4.12.2 WorldbookEntry 类型规范）
  * - 主世界书「斗罗宇宙」常驻内存仅保留 369 KB 元数据索引，正文按分片懒加载

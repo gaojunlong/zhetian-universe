@@ -1,6 +1,6 @@
-import { kvStore } from '../core/storage-idb.js?v=1.0.1';
-import { collectWorkshopIndexFromGlobalVars } from '../core/workshop-tracker.js?v=1.0.1';
-import { buildStExportFilename, serializeSaveToStJsonlBlob, parseSaveBackup } from '../core/save-codec.js?v=1.0.1';
+import { kvStore } from '../core/storage-idb.js?v=1.0.2';
+import { collectWorkshopIndexFromGlobalVars } from '../core/workshop-tracker.js?v=1.0.2';
+import { buildStExportFilename, serializeSaveToStJsonlBlob, parseSaveBackup } from '../core/save-codec.js?v=1.0.2';
 /**
  * 存档管理、酒馆助手脚本管理（TavernHelper Scripts）与 SillyTavern 拓展管理 UI 控制器
  */

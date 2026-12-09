@@ -1,18 +1,18 @@
-import { logger } from './core/logger.js?v=1.0.1';
-import { setupPersonaModal } from './ui/persona-modal.js?v=1.0.1';
-import { kvStore } from './core/storage-idb.js?v=1.0.1';
-import { rescueOrphanedChunkSavesAsync } from './core/chat-cold-store.js?v=1.0.1';
-import { platform } from './core/platform.js?v=1.0.1';
-import { initDlseAppCompat } from './compat/dlse-app-compat.js?v=1.0.1';
-import { initAotAppCompat } from './compat/aot-app-compat.js?v=1.0.1';
-import { initNyBaguAppCompat } from './compat/nybagu-app-compat.js?v=1.0.1';
-import { initChatu8AppCompat, closeTopChatu8Layer } from './compat/chatu8-app-compat.js?v=1.0.1';
-import { initTwintailAppCompat, closeTopTwintailLayer } from './compat/twintail-app-compat.js?v=1.0.1';
-import { initBaibaiAppCompat, closeTopBaibaiLayer } from './compat/baibai-app-compat.js?v=1.0.1';
-import { initJjkAppCompat, closeTopJjkLayer } from './compat/jjk-app-compat.js?v=1.0.1';
-import { initZhetianAppCompat, closeTopZhetianLayer } from './compat/zhetian-app-compat.js?v=1.0.1';
+import { logger } from './core/logger.js?v=1.0.2';
+import { setupPersonaModal } from './ui/persona-modal.js?v=1.0.2';
+import { kvStore } from './core/storage-idb.js?v=1.0.2';
+import { rescueOrphanedChunkSavesAsync } from './core/chat-cold-store.js?v=1.0.2';
+import { platform } from './core/platform.js?v=1.0.2';
+import { initDlseAppCompat } from './compat/dlse-app-compat.js?v=1.0.2';
+import { initAotAppCompat } from './compat/aot-app-compat.js?v=1.0.2';
+import { initNyBaguAppCompat } from './compat/nybagu-app-compat.js?v=1.0.2';
+import { initChatu8AppCompat, closeTopChatu8Layer } from './compat/chatu8-app-compat.js?v=1.0.2';
+import { initTwintailAppCompat, closeTopTwintailLayer } from './compat/twintail-app-compat.js?v=1.0.2';
+import { initBaibaiAppCompat, closeTopBaibaiLayer } from './compat/baibai-app-compat.js?v=1.0.2';
+import { initJjkAppCompat, closeTopJjkLayer } from './compat/jjk-app-compat.js?v=1.0.2';
+import { initZhetianAppCompat, closeTopZhetianLayer } from './compat/zhetian-app-compat.js?v=1.0.2';
 /**
- * 「斗罗宇宙」轻量独立版主入口（Shim 1.0.1）
+ * 「斗罗宇宙」轻量独立版主入口（Shim 1.0.2）
  * - 底部单排输入栏（自动增高输入框 + 发送/继续/重演同排对齐）
  * - 顶部横幅脚本快捷按钮栏独立开关（记住折叠状态）
  * - 完整 SillyTavern OpenAI 预设管理器（导入/导出 JSON、条目开关与排序、采样参数、预设正则/脚本与发送预览）
@@ -299,19 +299,19 @@ window.__dlBootStarted = true;
 })();
 
 import * as zodMod from './vendor/zod-v4.mjs';
-import { bus, installEventGlobals, TAVERN_EVENTS } from './shim/event-bus.js?v=1.0.1';
-import { LazyWorldbookEngine } from './shim/worldbook-engine.js?v=1.0.1';
-import { PresetEngine } from './shim/preset-engine.js?v=1.0.1';
-import { TavernShimRuntime } from './shim/tavern-shim.js?v=1.0.1';
-import { ExtensionEngine } from './shim/extension-engine.js?v=1.0.1';
-import { initSaveManagerUI, initScriptManagerUI, initExtensionManagerUI } from './shim/managers-ui.js?v=1.0.1';
-import { setupWorldbookEditor } from './ui/worldbook-modal.js?v=1.0.1';
-import { setupPresetManager } from './ui/preset-modal.js?v=1.0.1';
-import { setupApiModal, applyReadingPrefs } from './ui/api-modal.js?v=1.0.1';
-import { setupLogModal } from './ui/log-modal.js?v=1.0.1';
-import { setupRegexManager } from './ui/regex-modal.js?v=1.0.1';
-import { CardManager, DEFAULT_CARD_ID, BUNDLED_HUOYING_CARD_ID, BUNDLED_JINJI_CARD_ID, BUNDLED_YIREN_CARD_ID, BUNDLED_GUIMIE_CARD_ID, BUNDLED_ZHOUSHU_CARD_ID, BUNDLED_ZHETIAN_CARD_ID, BUNDLED_EXTRA_CARDS, getBundledExtraCard, rewriteScriptVendorImports, migrateBuiltinCardDataIfNeeded, migrateExtraBuiltinCardDataIfNeeded, cleanupLegacyLongzuCache } from './core/card-manager.js?v=1.0.1';
-import { setupCardManager } from './ui/card-modal.js?v=1.0.1';
+import { bus, installEventGlobals, TAVERN_EVENTS } from './shim/event-bus.js?v=1.0.2';
+import { LazyWorldbookEngine } from './shim/worldbook-engine.js?v=1.0.2';
+import { PresetEngine } from './shim/preset-engine.js?v=1.0.2';
+import { TavernShimRuntime } from './shim/tavern-shim.js?v=1.0.2';
+import { ExtensionEngine } from './shim/extension-engine.js?v=1.0.2';
+import { initSaveManagerUI, initScriptManagerUI, initExtensionManagerUI } from './shim/managers-ui.js?v=1.0.2';
+import { setupWorldbookEditor } from './ui/worldbook-modal.js?v=1.0.2';
+import { setupPresetManager } from './ui/preset-modal.js?v=1.0.2';
+import { setupApiModal, applyReadingPrefs } from './ui/api-modal.js?v=1.0.2';
+import { setupLogModal } from './ui/log-modal.js?v=1.0.2';
+import { setupRegexManager } from './ui/regex-modal.js?v=1.0.2';
+import { CardManager, DEFAULT_CARD_ID, BUNDLED_HUOYING_CARD_ID, BUNDLED_JINJI_CARD_ID, BUNDLED_YIREN_CARD_ID, BUNDLED_GUIMIE_CARD_ID, BUNDLED_ZHOUSHU_CARD_ID, BUNDLED_ZHETIAN_CARD_ID, BUNDLED_EXTRA_CARDS, getBundledExtraCard, rewriteScriptVendorImports, migrateBuiltinCardDataIfNeeded, migrateExtraBuiltinCardDataIfNeeded, cleanupLegacyLongzuCache } from './core/card-manager.js?v=1.0.2';
+import { setupCardManager } from './ui/card-modal.js?v=1.0.2';
 
 const zRoot = zodMod.z || zodMod.default || zodMod;
 window.z = Object.assign({}, zodMod, zRoot, { z: zRoot });
@@ -320,10 +320,10 @@ window.zod = window.z;
 import {
   installToastr,
   listSavedChatIds,
-} from './app/helpers.js?v=1.0.1';
-import { createChatRenderer } from './app/chat-renderer.js?v=1.0.1';
-import { initQuickBar } from './app/quick-bar.js?v=1.0.1';
-import { initGenerationController } from './app/generation-controller.js?v=1.0.1';
+} from './app/helpers.js?v=1.0.2';
+import { createChatRenderer } from './app/chat-renderer.js?v=1.0.2';
+import { initQuickBar } from './app/quick-bar.js?v=1.0.2';
+import { initGenerationController } from './app/generation-controller.js?v=1.0.2';
 
 // Android 端本地服务端口漂移防呆护栏：防止 18925 短暂冲突回退随机端口后用户误以为丢档而卸载重装
 function guardAndroidStorageOrigin() {
@@ -648,7 +648,7 @@ async function bootstrap() {
     }
   });
 
-  setupLogModal({ appVersion: '1.0.1' });
+  setupLogModal({ appVersion: '1.0.2' });
   // 点击弹窗遮罩或按 Esc 关闭弹窗（覆盖全部 .dl-modal）
   const CLOSABLE_MODAL_IDS = [
     'api-modal', 'card-modal', 'preset-modal', 'wb-modal', 'save-modal',

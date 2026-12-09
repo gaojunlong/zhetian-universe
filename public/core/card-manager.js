@@ -3,8 +3,8 @@
  * - 默认内置卡 `douluo_default` 完整复用历史存储前缀，保证老存档 100% 无损兼容；
  * - 新增导入的 SillyTavern V2 / V3 角色卡（JSON 或 PNG `chara`/`ccv3` 块）按 `card:<cardId>:` 命名空间完全隔离。
  */
-import { kvStore, CHAT_CHUNK_PREFIX } from './storage-idb.js?v=1.0.1';
-import { coldVarsStore } from './chat-cold-store.js?v=1.0.1';
+import { kvStore, CHAT_CHUNK_PREFIX } from './storage-idb.js?v=1.0.2';
+import { coldVarsStore } from './chat-cold-store.js?v=1.0.2';
 
 export const DEFAULT_CARD_ID = 'zhetian_default';
 export const BUNDLED_LONGZU_CARD_ID = 'builtin_longzu_remake';
