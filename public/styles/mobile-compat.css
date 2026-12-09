@@ -2170,3 +2170,111 @@ dialog.zt-story-diagnostics,
     max-height: 90vh !important;
   }
 }
+
+/* 遮天宇宙宿主兼容增强：名册手动删除人物按钮 & 剧情窗口当前触发章节正文预览 */
+#zt-root .zt-compat-del-btn,
+.zt-sb .zt-compat-del-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 83, 83, 0.42);
+  background: rgba(226, 83, 83, 0.12);
+  color: #f49b9b;
+  font-size: 0.78em;
+  line-height: 1.4;
+  cursor: pointer;
+  margin-left: auto;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+#zt-root .zt-compat-del-btn:hover,
+.zt-sb .zt-compat-del-btn:hover {
+  background: rgba(226, 83, 83, 0.24);
+  border-color: rgba(226, 83, 83, 0.72);
+  color: #ffd0d0;
+}
+#zt-root .zt-compat-del-btn.is-confirm,
+.zt-sb .zt-compat-del-btn.is-confirm {
+  background: #c93b3b;
+  border-color: #ff7b7b;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.zt-story-diagnostics .zt-compat-chap-preview {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--ztsw-edge, rgba(212, 175, 106, 0.28));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zt-story-diagnostics .zt-compat-chap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.zt-story-diagnostics .zt-compat-chap-title {
+  font-size: 0.88em;
+  font-weight: 600;
+  color: var(--ztsw-gold, #d8b56c);
+}
+.zt-story-diagnostics .zt-compat-chap-toggle {
+  padding: 2px 9px !important;
+  min-height: 26px !important;
+  font-size: 0.78em !important;
+}
+.zt-story-diagnostics .zt-compat-chap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.zt-story-diagnostics .zt-compat-chap-loading {
+  font-size: 0.84em;
+  color: var(--ztsw-ink2, #9aa4b2);
+  padding: 6px 2px;
+}
+.zt-story-diagnostics .zt-compat-chap-item {
+  border: 1px solid var(--ztsw-edge, rgba(212, 175, 106, 0.24));
+  border-radius: 8px;
+  background: var(--ztsw-inset, rgba(0, 0, 0, 0.22));
+  overflow: hidden;
+}
+.zt-story-diagnostics .zt-compat-chap-item.is-cur {
+  border-color: var(--ztsw-gold, rgba(216, 181, 108, 0.65));
+}
+.zt-story-diagnostics .zt-compat-chap-sum {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.88em;
+  font-weight: 600;
+  color: var(--ztsw-ink, #ece6d8);
+  list-style: none;
+}
+.zt-story-diagnostics .zt-compat-chap-sum::-webkit-details-marker {
+  display: none;
+}
+.zt-story-diagnostics .zt-compat-chap-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zt-story-diagnostics .zt-compat-chap-body {
+  padding: 8px 11px 11px;
+  border-top: 1px solid var(--ztsw-edge, rgba(212, 175, 106, 0.18));
+  font-size: 0.84em;
+  line-height: 1.65;
+  color: var(--ztsw-ink2, #c9c3b4);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}

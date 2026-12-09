@@ -22,6 +22,11 @@ import {
   prepareZhetianCrossEraTransition,
   mergeZhetianEntryList,
   compactZhetianStatData,
+  removeCharacterFromZhetianStat,
+  deleteZhetianRosterCharacter,
+  matchZhetianChapterEntry,
+  enhanceZhetianRosterDelete,
+  enhanceZhetianStoryWindowPreview,
   initZhetianAppCompat,
   closeTopZhetianLayer,
 } from '../../public/compat/zhetian-app-compat.js?v=1.0.1';
@@ -590,4 +595,129 @@ test('Case 8: mergeZhetianEntryList & compactZhetianStatData merge same-origin s
   assert.deepEqual(vars.stat_data.主角.主修经文, ['《原始真解（初·中·高）》', '不灭经']);
   assert.deepEqual(vars.stat_data.主角.掌握秘术与宝术, ['鲲鹏宝术（初窥·大成）', '驻足神禁']);
   assert.equal(compactZhetianStatData(vars), false, 'second pass must be idempotent');
+});
+
+test('Case 9: removeCharacterFromZhetianStat & deleteZhetianRosterCharacter cleanly remove character from active/roster/encounters and refresh UI', async () => {
+  const mvuState = {
+    stat_data: {
+      人物: {
+        活跃档案: {
+          黑皇: { roleId: 'CHAR-HEIHUANG', 在场: true },
+          叶凡: { roleId: 'CHAR-YEFAN', 在场: true },
+        },
+        永久名册: {
+          'CHAR-HEIHUANG': { roleId: 'CHAR-HEIHUANG', 标准真名: '黑皇', 别名列表: ['大黑狗'] },
+          'CHAR-YEFAN': { roleId: 'CHAR-YEFAN', 标准真名: '叶凡', 别名列表: [] },
+        },
+        交锋名册: ['黑皇', '叶凡'],
+      },
+    },
+  };
+
+  let replaced = 0;
+  let refreshed = 0;
+  const fakeWin = {
+    Mvu: {
+      getMvuData: () => mvuState,
+      replaceMvuData: async () => { replaced += 1; },
+    },
+    ZTStatusBar: {
+      refresh: () => { refreshed += 1; },
+      _debug: () => ({ tab: 'cast' }),
+    },
+    toastr: { success: () => {}, warning: () => {} },
+  };
+
+  // Verify standalone pure helper on a clone
+  const cloned = structuredClone(mvuState.stat_data);
+  const res = removeCharacterFromZhetianStat(cloned, '大黑狗');
+  assert.equal(res.removed, true);
+  assert.equal(cloned.人物.活跃档案['黑皇'], undefined);
+  assert.equal(cloned.人物.永久名册['CHAR-HEIHUANG'], undefined);
+  assert.deepEqual(cloned.人物.交锋名册, ['叶凡']);
+
+  // Verify full async delete flow
+  const ok = await deleteZhetianRosterCharacter('黑皇', fakeWin);
+  assert.equal(ok, true);
+  assert.equal(replaced, 1);
+  assert.equal(refreshed, 1);
+  assert.equal(mvuState.stat_data.人物.活跃档案['黑皇'], undefined);
+  assert.equal(mvuState.stat_data.人物.永久名册['CHAR-HEIHUANG'], undefined);
+  assert.ok(mvuState.stat_data.人物.活跃档案['叶凡'], 'other characters must remain intact');
+
+  // Verify DOM button injection (idempotent)
+  const doc = createMockDocument(fakeWin);
+  const card = doc.createElement('article');
+  card.classList.add('zt-card');
+  const btn = doc.createElement('button');
+  btn.classList.add('zt-card-n');
+  const bold = doc.createElement('b');
+  bold.textContent = '叶凡';
+  btn.appendChild(bold);
+  const chips = doc.createElement('div');
+  chips.classList.add('zt-chips');
+  card.appendChild(btn);
+  card.appendChild(chips);
+  doc.body.appendChild(card);
+
+  assert.equal(enhanceZhetianRosterDelete(doc.body, fakeWin, doc), 1);
+  assert.equal(enhanceZhetianRosterDelete(doc.body, fakeWin, doc), 0, 'must not inject duplicate delete button');
+  const delBtn = chips.querySelector('[data-zt-compat-del="1"]');
+  assert.ok(delBtn, 'delete button must be injected into .zt-chips');
+});
+
+test('Case 10: matchZhetianChapterEntry & enhanceZhetianStoryWindowPreview render 3 triggered chapter previews in story window', async () => {
+  const sampleEntries = [
+    { uid: 2098, name: '章节·遮天·第0001章 星空中的青铜巨棺', content: '九龙拉棺坠落泰山玉皇顶。' },
+    { uid: 2099, name: '章节·遮天·第0002章 素问', content: '五色祭坛开启星空古路。' },
+    { uid: 2100, name: '章节·遮天·第0003章 今昔', content: '抵达荧惑古星大雷音寺。' },
+    { uid: 101, name: '章节·帝落·第01节 初始纪元', content: '帝落时代开端。' },
+  ];
+
+  const m1 = matchZhetianChapterEntry(sampleEntries, 'Z-C0001');
+  assert.equal(m1?.uid, 2098);
+  assert.equal(m1?.content, '九龙拉棺坠落泰山玉皇顶。');
+  const mDl = matchZhetianChapterEntry(sampleEntries, 'DL-S01');
+  assert.equal(mDl?.uid, 101);
+
+  const fakeWin = {
+    TavernHelper: {
+      getCharWorldbookNames: () => ({ primary: '遮天宇宙_best 0.98', additional: [] }),
+      getWorldbook: async () => sampleEntries,
+    },
+  };
+  const doc = createMockDocument(fakeWin);
+  const dlg = doc.createElement('dialog');
+  dlg.classList.add('zt-story-diagnostics');
+  const chapCard = doc.createElement('div');
+  chapCard.classList.add('ztsw-card');
+  const chapList = doc.createElement('div');
+  chapList.classList.add('ztsw-chaps');
+
+  for (const [idx, code, label] of [[0, 'Z-C0001', '遮天·第1章'], [1, 'Z-C0002', '遮天·第2章'], [2, 'Z-C0003', '遮天·第3章']]) {
+    const chip = doc.createElement('span');
+    chip.classList.add('ztsw-chap');
+    if (idx === 0) chip.classList.add('ztsw-chap--cur');
+    else chip.classList.add('ztsw-chap--pre');
+    const sp = doc.createElement('span');
+    sp.setAttribute('title', code);
+    sp.textContent = label;
+    chip.appendChild(sp);
+    chapList.appendChild(chip);
+  }
+  chapCard.appendChild(chapList);
+  dlg.appendChild(chapCard);
+  doc.body.appendChild(dlg);
+
+  const rendered = await enhanceZhetianStoryWindowPreview(dlg, fakeWin, doc);
+  assert.equal(rendered, true);
+  const items = chapCard.querySelectorAll('.zt-compat-chap-item');
+  assert.equal(items.length, 3, 'must render all 3 triggered chapter previews');
+  assert.equal(items[0].open, true, 'current chapter preview should open by default');
+  assert.equal(items[0].querySelector('.zt-compat-chap-body').textContent, '九龙拉棺坠落泰山玉皇顶。');
+  assert.equal(items[1].querySelector('.zt-compat-chap-body').textContent, '五色祭坛开启星空古路。');
+  assert.equal(items[2].querySelector('.zt-compat-chap-body').textContent, '抵达荧惑古星大雷音寺。');
+
+  const renderedAgain = await enhanceZhetianStoryWindowPreview(dlg, fakeWin, doc);
+  assert.equal(renderedAgain, false, 'same chapter signature must not re-render');
 });

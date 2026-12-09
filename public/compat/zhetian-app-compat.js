@@ -22,6 +22,17 @@ export const ZHETIAN_MVU_UPDATE_ENDED_EVENT = 'mag_variable_update_ended';
 const ZHETIAN_ERA_RE = /^E[0-8]$/;
 const ZHETIAN_EXACT_FUEL_RE = /^(?:神源|仙源|封身神源|封身仙源)$/;
 const ZHETIAN_PROTECTED_TOKENS = new Set(['八禁', '神禁', '偶入神禁', '驻足神禁']);
+const ZHETIAN_CHAP_PREFIX_MAP = {
+  'Z-C': { era: '遮天', unit: '章' },
+  'W-C': { era: '乱古', unit: '章' },
+  'S-C': { era: '圣墟', unit: '章' },
+  'DL-S': { era: '帝落', unit: '节' },
+  'XG-S': { era: '仙古', unit: '节' },
+  'SH-S': { era: '神话', unit: '节' },
+  'TG-S': { era: '太古', unit: '节' },
+  'HG-S': { era: '荒古', unit: '节' },
+  'DC-S': { era: '断层', unit: '节' },
+};
 
 function parseZhetianEntry(raw) {
   const original = String(raw ?? '').trim();
@@ -199,6 +210,377 @@ export function prepareZhetianCrossEraTransition(vars, before, win = typeof wind
     }
   }
 
+  return true;
+}
+
+/**
+ * 从 stat_data.人物 中手动删除指定人物（同时清理 活跃档案 / 永久名册 / 交锋名册）
+ */
+export function removeCharacterFromZhetianStat(statData, targetName) {
+  const name = String(targetName ?? '').trim();
+  if (!name || !statData || typeof statData !== 'object') {
+    return { removed: false, removedActiveKeys: [], removedRosterKeys: [] };
+  }
+  const rw = statData.人物;
+  if (!rw || typeof rw !== 'object') {
+    return { removed: false, removedActiveKeys: [], removedRosterKeys: [] };
+  }
+
+  const removedActiveKeys = [];
+  const removedRosterKeys = [];
+  const matchedRoleIds = new Set();
+
+  if (rw.永久名册 && typeof rw.永久名册 === 'object' && !Array.isArray(rw.永久名册)) {
+    for (const [key, entry] of Object.entries(rw.永久名册)) {
+      const stdName = String(entry?.标准真名 || '').trim();
+      const roleId = String(entry?.roleId || key || '').trim();
+      const aliases = Array.isArray(entry?.别名列表) ? entry.别名列表.map((x) => String(x || '').trim()) : [];
+      if (key === name || stdName === name || roleId === name || aliases.includes(name)) {
+        if (roleId) matchedRoleIds.add(roleId);
+        if (stdName) matchedRoleIds.add(stdName);
+        delete rw.永久名册[key];
+        removedRosterKeys.push(key);
+      }
+    }
+  }
+
+  if (rw.活跃档案 && typeof rw.活跃档案 === 'object' && !Array.isArray(rw.活跃档案)) {
+    for (const [key, entry] of Object.entries(rw.活跃档案)) {
+      const roleId = String(entry?.roleId || '').trim();
+      if (key === name || (roleId && (roleId === name || matchedRoleIds.has(roleId))) || matchedRoleIds.has(key)) {
+        if (roleId) matchedRoleIds.add(roleId);
+        delete rw.活跃档案[key];
+        removedActiveKeys.push(key);
+      }
+    }
+  }
+
+  // 若先前活跃档案命中了 roleId，但永久名册未按 name 命中，二次按 roleId 清理永久名册
+  if (matchedRoleIds.size > 0 && rw.永久名册 && typeof rw.永久名册 === 'object' && !Array.isArray(rw.永久名册)) {
+    for (const [key, entry] of Object.entries(rw.永久名册)) {
+      const roleId = String(entry?.roleId || key || '').trim();
+      if (matchedRoleIds.has(key) || (roleId && matchedRoleIds.has(roleId))) {
+        delete rw.永久名册[key];
+        removedRosterKeys.push(key);
+      }
+    }
+  }
+
+  let removedEncounter = false;
+  if (Array.isArray(rw.交锋名册)) {
+    const beforeLen = rw.交锋名册.length;
+    rw.交锋名册 = rw.交锋名册.filter((item) => {
+      const s = String(typeof item === 'object' && item ? (item.标准真名 || item.姓名 || item.roleId || '') : item).trim();
+      return s !== name && !matchedRoleIds.has(s);
+    });
+    removedEncounter = rw.交锋名册.length !== beforeLen;
+  }
+
+  return {
+    removed: removedActiveKeys.length > 0 || removedRosterKeys.length > 0 || removedEncounter,
+    removedActiveKeys,
+    removedRosterKeys,
+  };
+}
+
+export async function deleteZhetianRosterCharacter(targetName, win = typeof window !== 'undefined' ? window : null) {
+  const name = String(targetName ?? '').trim();
+  if (!name || !win) return false;
+  const scopes = [{ type: 'message', message_id: 'latest' }, { type: 'chat' }];
+  const M = win.Mvu;
+  const updFn = win.TavernHelper?.updateVariablesWith || win.updateVariablesWith;
+  const getFn = win.TavernHelper?.getVariables || win.getVariables;
+  const repFn = win.TavernHelper?.replaceVariables || win.replaceVariables;
+  let removedAny = false;
+
+  for (const opt of scopes) {
+    try {
+      if (M && typeof M.getMvuData === 'function' && typeof M.replaceMvuData === 'function') {
+        const d = M.getMvuData(opt);
+        if (d && d.stat_data && typeof d.stat_data === 'object') {
+          const res = removeCharacterFromZhetianStat(d.stat_data, name);
+          if (res.removed) {
+            await M.replaceMvuData(d, opt);
+            removedAny = true;
+            break;
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (!removedAny) {
+      try {
+        if (typeof updFn === 'function') {
+          let hit = false;
+          await updFn((v) => {
+            if (v && v.stat_data && typeof v.stat_data === 'object') {
+              const res = removeCharacterFromZhetianStat(v.stat_data, name);
+              if (res.removed) hit = true;
+            }
+            return v;
+          }, opt);
+          if (hit) {
+            removedAny = true;
+            break;
+          }
+        } else if (typeof getFn === 'function' && typeof repFn === 'function') {
+          const cur = getFn(opt);
+          if (cur && cur.stat_data && typeof cur.stat_data === 'object') {
+            const cloned = JSON.parse(JSON.stringify(cur));
+            const res = removeCharacterFromZhetianStat(cloned.stat_data, name);
+            if (res.removed) {
+              await repFn(cloned, opt);
+              removedAny = true;
+              break;
+            }
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  if (removedAny) {
+    try { win.ZTStatusBar?.refresh?.(); } catch (_) {}
+    try { win.toastr?.success?.(`已从名册删除「${name}」`); } catch (_) {}
+  } else {
+    try { win.toastr?.warning?.(`未在当前存档名册中找到「${name}」`); } catch (_) {}
+  }
+  return removedAny;
+}
+
+/**
+ * 按章节代号（如 Z-C0001 / W-C0012 / DL-S01）在世界书条目中匹配对应章节原文
+ */
+export function matchZhetianChapterEntry(entries, code) {
+  const rawCode = String(code ?? '').trim().toUpperCase();
+  if (!rawCode || !Array.isArray(entries)) return null;
+  const m = /^([ZWS]-C|(?:DL|XG|SH|TG|HG|DC)-S)0*(\d+)$/.exec(rawCode);
+  if (!m) return null;
+  const spec = ZHETIAN_CHAP_PREFIX_MAP[m[1]];
+  if (!spec) return null;
+  const targetNum = Number(m[2]);
+
+  for (const e of entries) {
+    if (!e || typeof e !== 'object') continue;
+    const title = String(e.name || e.comment || '').trim();
+    const em = /^章节·([^·]+)·第0*(\d+)(章|节)(?:\s|$)/.exec(title);
+    if (!em) continue;
+    if (em[1] === spec.era && Number(em[2]) === targetNum && em[3] === spec.unit) {
+      return {
+        uid: e.uid ?? e.id ?? null,
+        code: rawCode,
+        title,
+        content: String(e.content || '').trim(),
+      };
+    }
+  }
+  return null;
+}
+
+export function enhanceZhetianRosterDelete(rootEl, win = typeof window !== 'undefined' ? window : null, doc = typeof document !== 'undefined' ? document : win?.document || null) {
+  if (!rootEl || !doc) return 0;
+  const debugTab = (() => {
+    try { return win?.ZTStatusBar?._debug?.()?.tab || ''; } catch (_) { return ''; }
+  })();
+  const isCastTab = debugTab === 'cast';
+  const cards = Array.from(rootEl.querySelectorAll?.('.zt-card') || []);
+  let injected = 0;
+
+  for (const card of cards) {
+    const chips = card.querySelector?.('.zt-chips');
+    const nameBtn = card.querySelector?.('.zt-card-n');
+    const nameEl = nameBtn?.querySelector?.('b') || card.querySelector?.('.zt-card-n > b');
+    if (!chips || !nameEl) continue;
+    if (chips.querySelector?.('[data-zt-compat-del="1"]')) continue;
+    const looksLikeRoster = isCastTab
+      || Boolean(card.querySelector?.('[aria-label^="更换"]'))
+      || Boolean(card.querySelector?.('.zt-favor-wrap'));
+    if (!looksLikeRoster) continue;
+
+    const charName = String(nameEl.textContent || '').trim();
+    if (!charName) continue;
+
+    const delBtn = doc.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'zt-compat-del-btn';
+    delBtn.setAttribute('data-zt-compat-del', '1');
+    delBtn.setAttribute('aria-label', `删除人物 ${charName}`);
+    delBtn.title = `从名册与活跃档案中删除「${charName}」`;
+    delBtn.textContent = '删除';
+
+    let confirmTimer = null;
+    delBtn.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      if (!delBtn.classList.contains('is-confirm')) {
+        delBtn.classList.add('is-confirm');
+        delBtn.textContent = '确认删除？';
+        if (confirmTimer) clearTimeout(confirmTimer);
+        confirmTimer = setTimeout(() => {
+          delBtn.classList.remove('is-confirm');
+          delBtn.textContent = '删除';
+        }, 4000);
+        return;
+      }
+      if (confirmTimer) clearTimeout(confirmTimer);
+      delBtn.disabled = true;
+      delBtn.textContent = '删除中…';
+      try {
+        await deleteZhetianRosterCharacter(charName, win);
+      } finally {
+        delBtn.disabled = false;
+        delBtn.classList.remove('is-confirm');
+        delBtn.textContent = '删除';
+      }
+    });
+
+    chips.appendChild(delBtn);
+    injected += 1;
+  }
+  return injected;
+}
+
+export async function enhanceZhetianStoryWindowPreview(dialogEl, win = typeof window !== 'undefined' ? window : null, doc = typeof document !== 'undefined' ? document : win?.document || null) {
+  if (!dialogEl || !doc) return false;
+  const chapList = dialogEl.querySelector?.('.ztsw-chaps');
+  const chapCard = chapList?.parentElement || chapList?.parentNode || dialogEl.querySelector?.('.ztsw-card');
+  if (!chapList || !chapCard) return false;
+
+  const chipEls = Array.from(chapList.querySelectorAll?.('.ztsw-chap') || []);
+  const chapters = chipEls.map((chip) => {
+    const labelSpan = chip.querySelector?.('[title]') || chip.children?.[0] || null;
+    const code = String(labelSpan?.getAttribute?.('title') || labelSpan?.title || '').trim();
+    const label = String(labelSpan?.textContent || code).trim();
+    const isCur = Boolean(chip.classList?.contains?.('ztsw-chap--cur'));
+    return { chip, code, label, isCur };
+  }).filter((c) => c.code);
+
+  if (!chapters.length) return false;
+
+  const sig = chapters.map((c) => `${c.code}:${c.isCur ? 1 : 0}`).join('|');
+  const existing = chapCard.querySelector?.('.zt-compat-chap-preview');
+  if (existing && existing.getAttribute?.('data-zt-preview-sig') === sig) {
+    return false;
+  }
+  if (existing && typeof existing.remove === 'function') {
+    existing.remove();
+  }
+
+  const addCls = (el, ...clsList) => {
+    const flat = clsList.filter(Boolean);
+    if (el.classList && typeof el.classList.add === 'function') {
+      for (const c of flat) el.classList.add(c);
+    } else {
+      el.className = flat.join(' ');
+    }
+  };
+
+  const wrap = doc.createElement('div');
+  addCls(wrap, 'zt-compat-chap-preview');
+  wrap.setAttribute('data-zt-preview-sig', sig);
+
+  const head = doc.createElement('div');
+  addCls(head, 'zt-compat-chap-head');
+  const titleEl = doc.createElement('span');
+  addCls(titleEl, 'zt-compat-chap-title');
+  titleEl.textContent = `当前触发章节预览（共 ${chapters.length} 章）`;
+  const toggleAllBtn = doc.createElement('button');
+  toggleAllBtn.type = 'button';
+  addCls(toggleAllBtn, 'ztsw-btn', 'zt-compat-chap-toggle');
+  toggleAllBtn.textContent = '展开全部';
+  head.appendChild(titleEl);
+  head.appendChild(toggleAllBtn);
+
+  const listWrap = doc.createElement('div');
+  addCls(listWrap, 'zt-compat-chap-list');
+  const loadingEl = doc.createElement('div');
+  addCls(loadingEl, 'zt-compat-chap-loading');
+  loadingEl.textContent = '正在读取当前触发章节正文…';
+  listWrap.appendChild(loadingEl);
+
+  wrap.appendChild(head);
+  wrap.appendChild(listWrap);
+
+  const helpEl = chapCard.querySelector?.('.ztsw-help');
+  if (helpEl && typeof chapCard.insertBefore === 'function') {
+    chapCard.insertBefore(wrap, helpEl);
+  } else {
+    chapCard.appendChild(wrap);
+  }
+
+  let entries = [];
+  try {
+    const metricBook = String(dialogEl.querySelector?.('.ztsw-metric-v')?.textContent || '').trim();
+    const charBooks = win?.TavernHelper?.getCharWorldbookNames?.('current') || win?.getCharWorldbookNames?.('current') || null;
+    const bookName = (metricBook && metricBook !== '未绑定主世界书')
+      ? metricBook
+      : (charBooks?.primary || '遮天宇宙_best 0.98');
+    const getWb = win?.TavernHelper?.getWorldbook || win?.getWorldbook;
+    if (typeof getWb === 'function' && bookName) {
+      const loaded = await getWb(bookName);
+      if (Array.isArray(loaded)) entries = loaded;
+    }
+  } catch (err) {
+    console.warn('[ZhetianCompat] 读取剧情窗口章节预览失败:', err);
+  }
+
+  // 若弹窗在异步加载期间已被重绘替换，则放弃写入旧节点
+  const wrapParent = wrap.parentElement || wrap.parentNode;
+  if (wrapParent && wrapParent !== chapCard) return false;
+  if (typeof listWrap.replaceChildren === 'function') listWrap.replaceChildren();
+  else while (listWrap.firstChild) listWrap.removeChild(listWrap.firstChild);
+
+  const detailEls = [];
+  chapters.forEach((ch, idx) => {
+    const matched = matchZhetianChapterEntry(entries, ch.code);
+    const details = doc.createElement('details');
+    addCls(details, 'zt-compat-chap-item', ch.isCur ? 'is-cur' : '');
+    details.setAttribute('data-zt-chap-code', ch.code);
+    if (idx === 0 || ch.isCur) details.open = true;
+
+    const summary = doc.createElement('summary');
+    addCls(summary, 'zt-compat-chap-sum');
+    const tag = doc.createElement('span');
+    addCls(tag, 'ztsw-chap-tag');
+    tag.textContent = ch.isCur ? '当前' : '预读';
+    const nameSpan = doc.createElement('span');
+    addCls(nameSpan, 'zt-compat-chap-name');
+    nameSpan.textContent = matched?.title || ch.label;
+    summary.appendChild(tag);
+    summary.appendChild(nameSpan);
+
+    const body = doc.createElement('div');
+    addCls(body, 'zt-compat-chap-body');
+    body.textContent = matched?.content || '暂未在当前主世界书中匹配到该章节正文。';
+
+    details.appendChild(summary);
+    details.appendChild(body);
+    listWrap.appendChild(details);
+    detailEls.push(details);
+
+    // 点击上方章节胶囊可快速展开对应章节预览
+    if (ch.chip && !ch.chip.getAttribute?.('data-zt-chap-bound')) {
+      ch.chip.setAttribute?.('data-zt-chap-bound', '1');
+      ch.chip.style && (ch.chip.style.cursor = 'pointer');
+      ch.chip.addEventListener?.('click', () => {
+        details.open = true;
+        try { details.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+      });
+    }
+  });
+
+  const syncToggleLabel = () => {
+    const allOpen = detailEls.length > 0 && detailEls.every((d) => d.open);
+    toggleAllBtn.textContent = allOpen ? '收起全部' : '展开全部';
+  };
+  syncToggleLabel();
+  toggleAllBtn.addEventListener('click', () => {
+    const allOpen = detailEls.every((d) => d.open);
+    for (const d of detailEls) d.open = !allOpen;
+    syncToggleLabel();
+  });
+  for (const d of detailEls) {
+    d.addEventListener?.('toggle', syncToggleLabel);
+  }
   return true;
 }
 
@@ -452,6 +834,39 @@ export function initZhetianAppCompat({
     const handle = bus.on(ZHETIAN_MVU_UPDATE_ENDED_EVENT, crossHandler, { first: true });
     if (handle && typeof handle.stop === 'function') disposers.push(() => handle.stop());
     else if (typeof bus.off === 'function') disposers.push(() => bus.off(ZHETIAN_MVU_UPDATE_ENDED_EVENT, crossHandler));
+  }
+
+  // 监听道卷名册与剧情窗口 DOM 变化，自动注入「手动删除人物」与「当前触发章节（3章）正文预览」
+  const ObserverCtor = win?.MutationObserver || (typeof MutationObserver !== 'undefined' ? MutationObserver : null);
+  if (doc?.body && typeof ObserverCtor === 'function') {
+    let uiTimer = null;
+    const scanUiEnhancements = () => {
+      uiTimer = null;
+      try {
+        const ztRoot = doc.querySelector?.('#zt-root.zt-open, .zt-sb.zt-layer.zt-open');
+        if (ztRoot) enhanceZhetianRosterDelete(ztRoot, win, doc);
+      } catch (err) {
+        console.warn('[ZhetianCompat] 名册删除按钮注入失败:', err);
+      }
+      try {
+        const swDlg = doc.querySelector?.('dialog.zt-story-diagnostics[open], .zt-story-diagnostics[open]');
+        if (swDlg) enhanceZhetianStoryWindowPreview(swDlg, win, doc);
+      } catch (err) {
+        console.warn('[ZhetianCompat] 剧情窗口章节预览注入失败:', err);
+      }
+    };
+    const scheduleScan = () => {
+      if (uiTimer) return;
+      uiTimer = setTimeout(scanUiEnhancements, 60);
+    };
+    const obs = new ObserverCtor(scheduleScan);
+    try {
+      obs.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'open'] });
+      disposers.push(() => {
+        if (uiTimer) clearTimeout(uiTimer);
+        obs.disconnect();
+      });
+    } catch (_) {}
   }
 
   return () => {
