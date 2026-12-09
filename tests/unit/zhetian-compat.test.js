@@ -242,7 +242,7 @@ test('Case 2: Zhetian Universe (builtin_zhetian) unpacked assets are complete: 6
   assert.equal(cardMeta.cardId, BUNDLED_ZHETIAN_CARD_ID);
   assert.equal(cardMeta.name, '遮天宇宙');
   assert.equal(cardMeta.first_mes, '<五色祭坛开局>');
-  assert.equal(cardMeta.alternate_greetings.length, 3);
+  assert.equal(cardMeta.alternate_greetings.length, 9);
   assert.equal(cardMeta.worldbookCount, 6400);
   assert.equal(wbMeta.count, 6400);
   assert.equal(wbMeta.entries.length, 6400);

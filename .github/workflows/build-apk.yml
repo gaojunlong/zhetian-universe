@@ -82,8 +82,8 @@ jobs:
 
           ### 版本说明
           - 独立包名 `com.zhetian.universe.app` + 独立端口 `18925`，可与原版「咕咕宇宙」同机共存，零签名冲突、零存档干扰；
-          - 内置《遮天宇宙》（best 0.95）完整 6,400 条世界书（128 分片按需懒加载）与 9 个离线脚本，打开即直进五色祭坛开局；
-          - 已适配手机端 6 级返回键栈、快捷栏（天机道卷 / 剧情窗口 / 头像工坊 / 重新开局 / 重绘楼层）、减动效预设与前向跨纪元 MVU 自动放行；
+          - 内置《遮天宇宙》（best 0.98）完整 6,400 条世界书（128 分片按需懒加载）、9 大纪元开场白与 9 个离线脚本，打开即直进五色祭坛开局；
+          - 已适配手机端 6 级返回键栈、快捷栏（天机道卷 / 剧情窗口 / 头像工坊 / 重新开局 / 重绘楼层）、减动效预设、前向跨纪元 MVU 自动放行与同源经文/秘术自动归并；
           - 已内置 GitHub Pages 在线热更新源，后续版本更新可直接在 App 内免重装一键热更。
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -110,15 +110,14 @@ jobs:
             --base-apk-version "$BASE_VER" \
             --base-apk-url "$APK_URL" \
             --notes "遮天宇宙 独立版 v${VER_NAME} 在线热更新"
-          # 当热更版本号与底包 APK 版本号一致时清空 webBuild，避免刚装完底包的用户被重复提示同版本热更
-          python3 - "$VER_NAME" "$BASE_VER" << 'PYEOF'
-          import json, sys
+          # 统一清空 webBuild：老版本 APK 通过 versionName 比较（如 1.0.1 > 1.0.0）自动触发热更新，
+          # 同时避免刚下载安装同版本新 APK 的用户被重复提示同版本热更
+          python3 - << 'PYEOF'
+          import json
           from pathlib import Path
-          ver, base_ver = sys.argv[1], sys.argv[2]
           mp = Path('ota-site/ota/manifest.json')
           m = json.loads(mp.read_text(encoding='utf-8'))
-          if ver == base_ver:
-              m['webBuild'] = ''
+          m['webBuild'] = ''
           mp.write_text(json.dumps(m, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           PYEOF
           touch ota-site/.nojekyll
