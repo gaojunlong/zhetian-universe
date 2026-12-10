@@ -1,7 +1,7 @@
-import { platform } from '../core/platform.js?v=1.0.2';
-import { kvStore } from '../core/storage-idb.js?v=1.0.2';
-import { downgradeChunkedSavesForLegacyAsync } from '../core/chat-cold-store.js?v=1.0.2';
-import { buildFullBackupPayload, restoreFullBackupPayload, serializeBackupPayloadToBlob } from '../core/full-backup.js?v=1.0.2';
+import { platform } from '../core/platform.js?v=1.0.3';
+import { kvStore } from '../core/storage-idb.js?v=1.0.3';
+import { downgradeChunkedSavesForLegacyAsync } from '../core/chat-cold-store.js?v=1.0.3';
+import { buildFullBackupPayload, restoreFullBackupPayload, serializeBackupPayloadToBlob } from '../core/full-backup.js?v=1.0.3';
 /**
  * API 与 MVU 设置弹窗模块（解耦自 app.js）
  * 包含主/副模型配置、预设采样同步、可滑动可搜索模型下拉选择器与手动 MVU 重新解析。

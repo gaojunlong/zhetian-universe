@@ -1,5 +1,5 @@
 /**
- * 《进击的巨人》(builtin_jinji / AOT* 引擎) 宿主级零侵入防闪烁与移动端性能优化层 (v1.0.2)
+ * 《进击的巨人》(builtin_jinji / AOT* 引擎) 宿主级零侵入防闪烁与移动端性能优化层 (v1.0.3)
  *
  * 根因与治理策略（遵循不改原卡脚本红线）：
  * 1. 原卡 `AOTUI.avatar` 每次渲染均新建 `<img src="data:image/webp;base64,..." loading="lazy" decoding="async">`：

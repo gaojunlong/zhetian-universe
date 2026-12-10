@@ -25,6 +25,47 @@ const ZHETIAN_PROTECTED_TOKENS = new Set(['八禁', '神禁', '偶入神禁', '�
 export const ZHETIAN_MAX_RUMORS = 10;
 export const ZHETIAN_MAX_MAILS = 20;
 export const ZHETIAN_MAX_RIPPLES = 12;
+const ZHETIAN_DELETED_CAST_KEY = 'zt_compat_deleted_cast_v1';
+const _pendingDeleteConfirm = new Map();
+
+function getZhetianChatScopeKey(win) {
+  try {
+    const ctx = win?.SillyTavern?.getContext?.() || {};
+    const raw = (typeof win?.getCurrentChatId === 'function' ? win.getCurrentChatId() : null)
+      ?? (typeof ctx.getCurrentChatId === 'function' ? ctx.getCurrentChatId() : null)
+      ?? ctx.chatId;
+    return raw == null || String(raw).trim() === '' ? '__default__' : String(raw).trim();
+  } catch (_) {
+    return '__default__';
+  }
+}
+
+function loadDeletedCastSet(win) {
+  try {
+    const raw = win?.localStorage?.getItem?.(ZHETIAN_DELETED_CAST_KEY);
+    if (!raw) return new Set();
+    const map = JSON.parse(raw);
+    const key = getZhetianChatScopeKey(win);
+    const arr = Array.isArray(map?.[key]) ? map[key] : [];
+    return new Set(arr.map((x) => String(x || '').trim()).filter(Boolean));
+  } catch (_) {
+    return new Set();
+  }
+}
+
+function recordDeletedCastName(win, name) {
+  const n = String(name || '').trim();
+  if (!n || !win?.localStorage) return;
+  try {
+    const raw = win.localStorage.getItem(ZHETIAN_DELETED_CAST_KEY);
+    const map = raw ? (JSON.parse(raw) || {}) : {};
+    const key = getZhetianChatScopeKey(win);
+    const set = new Set(Array.isArray(map[key]) ? map[key] : []);
+    set.add(n);
+    map[key] = Array.from(set).slice(-120);
+    win.localStorage.setItem(ZHETIAN_DELETED_CAST_KEY, JSON.stringify(map));
+  } catch (_) {}
+}
 const ZHETIAN_CHAP_PREFIX_MAP = {
   'Z-C': { era: '遮天', unit: '章' },
   'W-C': { era: '乱古', unit: '章' },
@@ -371,14 +412,39 @@ export function removeCharacterFromZhetianStat(statData, targetName) {
 export async function deleteZhetianRosterCharacter(targetName, win = typeof window !== 'undefined' ? window : null) {
   const name = String(targetName ?? '').trim();
   if (!name || !win) return false;
-  const scopes = [{ type: 'message', message_id: 'latest' }, { type: 'chat' }];
+
+  const ctx = (() => {
+    try { return win.SillyTavern?.getContext?.() || null; } catch (_) { return null; }
+  })();
+  const chat = Array.isArray(ctx?.chat) ? ctx.chat : [];
+  let lastStatMsgIdx = -1;
+  for (let i = chat.length - 1; i >= 0; i--) {
+    const m = chat[i];
+    if (!m) continue;
+    const sw = Number.isFinite(m.swipe_id) ? m.swipe_id : 0;
+    const vars = m.variables;
+    const v = Array.isArray(vars) ? vars[sw] : (vars && typeof vars === 'object' ? (vars[sw] && typeof vars[sw] === 'object' ? vars[sw] : vars) : null);
+    if (v && v.stat_data && typeof v.stat_data === 'object' && Object.keys(v.stat_data).length > 0) {
+      lastStatMsgIdx = i;
+      break;
+    }
+  }
+
+  const scopes = [{ type: 'message', message_id: 'latest' }];
+  if (lastStatMsgIdx >= 0) {
+    scopes.push({ type: 'message', message_id: lastStatMsgIdx });
+  }
+  scopes.push({ type: 'chat' });
+
   const M = win.Mvu;
   const updFn = win.TavernHelper?.updateVariablesWith || win.updateVariablesWith;
   const getFn = win.TavernHelper?.getVariables || win.getVariables;
   const repFn = win.TavernHelper?.replaceVariables || win.replaceVariables;
   let removedAny = false;
+  let latestUpdatedStat = null;
 
   for (const opt of scopes) {
+    let scopeDone = false;
     try {
       if (M && typeof M.getMvuData === 'function' && typeof M.replaceMvuData === 'function') {
         const d = M.getMvuData(opt);
@@ -387,26 +453,31 @@ export async function deleteZhetianRosterCharacter(targetName, win = typeof wind
           if (res.removed) {
             await M.replaceMvuData(d, opt);
             removedAny = true;
-            break;
+            scopeDone = true;
+            if (!latestUpdatedStat) latestUpdatedStat = d.stat_data;
           }
         }
       }
     } catch (_) {}
 
-    if (!removedAny) {
+    if (!scopeDone) {
       try {
         if (typeof updFn === 'function') {
           let hit = false;
+          let snap = null;
           await updFn((v) => {
             if (v && v.stat_data && typeof v.stat_data === 'object') {
               const res = removeCharacterFromZhetianStat(v.stat_data, name);
-              if (res.removed) hit = true;
+              if (res.removed) {
+                hit = true;
+                snap = v.stat_data;
+              }
             }
             return v;
           }, opt);
           if (hit) {
             removedAny = true;
-            break;
+            if (!latestUpdatedStat && snap) latestUpdatedStat = snap;
           }
         } else if (typeof getFn === 'function' && typeof repFn === 'function') {
           const cur = getFn(opt);
@@ -416,7 +487,7 @@ export async function deleteZhetianRosterCharacter(targetName, win = typeof wind
             if (res.removed) {
               await repFn(cloned, opt);
               removedAny = true;
-              break;
+              if (!latestUpdatedStat) latestUpdatedStat = cloned.stat_data;
             }
           }
         }
@@ -424,13 +495,38 @@ export async function deleteZhetianRosterCharacter(targetName, win = typeof wind
     }
   }
 
+  // 兜底同步清理 chat 数组中最后一条带 stat_data 消息的内存对象，防止 z08.js readLatestStat() 回退读到旧数据
+  if (lastStatMsgIdx >= 0 && chat[lastStatMsgIdx]) {
+    try {
+      const m = chat[lastStatMsgIdx];
+      const sw = Number.isFinite(m.swipe_id) ? m.swipe_id : 0;
+      const vars = m.variables;
+      const v = Array.isArray(vars) ? vars[sw] : (vars && typeof vars === 'object' ? (vars[sw] && typeof vars[sw] === 'object' ? vars[sw] : vars) : null);
+      if (v && v.stat_data && typeof v.stat_data === 'object') {
+        const res = removeCharacterFromZhetianStat(v.stat_data, name);
+        if (res.removed) {
+          removedAny = true;
+          if (!latestUpdatedStat) latestUpdatedStat = v.stat_data;
+          try { await ctx?.saveChat?.(); } catch (_) {}
+        }
+      }
+    } catch (_) {}
+  }
+
+  // 记入当前存档的手动隐藏名单：即使该人物在最新楼层说过话，也能阻止 z08.js 以「当楼直同步」临时卡片形式复活
+  recordDeletedCastName(win, name);
+
+  try {
+    if (latestUpdatedStat) win.ZTStatusBar?.refresh?.(latestUpdatedStat);
+    else win.ZTStatusBar?.refresh?.();
+  } catch (_) {}
+
   if (removedAny) {
-    try { win.ZTStatusBar?.refresh?.(); } catch (_) {}
     try { win.toastr?.success?.(`已从名册删除「${name}」`); } catch (_) {}
   } else {
-    try { win.toastr?.warning?.(`未在当前存档名册中找到「${name}」`); } catch (_) {}
+    try { win.toastr?.success?.(`已从当前群星列表隐藏「${name}」`); } catch (_) {}
   }
-  return removedAny;
+  return true;
 }
 
 /**
@@ -468,6 +564,8 @@ export function enhanceZhetianRosterDelete(rootEl, win = typeof window !== 'unde
     try { return win?.ZTStatusBar?._debug?.()?.tab || ''; } catch (_) { return ''; }
   })();
   const isCastTab = debugTab === 'cast';
+  const deletedSet = loadDeletedCastSet(win);
+  const now = Date.now();
   const cards = Array.from(rootEl.querySelectorAll?.('.zt-card') || []);
   let injected = 0;
 
@@ -476,7 +574,6 @@ export function enhanceZhetianRosterDelete(rootEl, win = typeof window !== 'unde
     const nameBtn = card.querySelector?.('.zt-card-n');
     const nameEl = nameBtn?.querySelector?.('b') || card.querySelector?.('.zt-card-n > b');
     if (!chips || !nameEl) continue;
-    if (chips.querySelector?.('[data-zt-compat-del="1"]')) continue;
     const looksLikeRoster = isCastTab
       || Boolean(card.querySelector?.('[aria-label^="更换"]'))
       || Boolean(card.querySelector?.('.zt-favor-wrap'));
@@ -485,35 +582,57 @@ export function enhanceZhetianRosterDelete(rootEl, win = typeof window !== 'unde
     const charName = String(nameEl.textContent || '').trim();
     if (!charName) continue;
 
+    // 若该卡片是 z08.js 从最新楼层对话自动合成的「当楼直同步」幽灵卡片，且已被玩家手动删除，则直接隐藏
+    const isLiveFallbackCard = String(chips.textContent || '').includes('当楼直同步');
+    if (isLiveFallbackCard && deletedSet.has(charName)) {
+      if (card.style) card.style.display = 'none';
+      else card.hidden = true;
+      continue;
+    }
+
+    if (chips.querySelector?.('[data-zt-compat-del="1"]')) continue;
+
     const delBtn = doc.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'zt-compat-del-btn';
     delBtn.setAttribute('data-zt-compat-del', '1');
     delBtn.setAttribute('aria-label', `删除人物 ${charName}`);
     delBtn.title = `从名册与活跃档案中删除「${charName}」`;
-    delBtn.textContent = '删除';
 
-    let confirmTimer = null;
+    const pendingUntil = _pendingDeleteConfirm.get(charName) || 0;
+    if (pendingUntil > now) {
+      delBtn.classList?.add?.('is-confirm');
+      delBtn.textContent = '确认删除？';
+    } else {
+      delBtn.textContent = '删除';
+    }
+
     delBtn.addEventListener('click', async (ev) => {
-      ev.stopPropagation();
-      if (!delBtn.classList.contains('is-confirm')) {
-        delBtn.classList.add('is-confirm');
+      ev.preventDefault?.();
+      ev.stopPropagation?.();
+      const curUntil = _pendingDeleteConfirm.get(charName) || 0;
+      if (curUntil <= Date.now()) {
+        _pendingDeleteConfirm.set(charName, Date.now() + 5000);
+        delBtn.classList?.add?.('is-confirm');
         delBtn.textContent = '确认删除？';
-        if (confirmTimer) clearTimeout(confirmTimer);
-        confirmTimer = setTimeout(() => {
-          delBtn.classList.remove('is-confirm');
-          delBtn.textContent = '删除';
-        }, 4000);
+        setTimeout(() => {
+          if ((_pendingDeleteConfirm.get(charName) || 0) <= Date.now()) {
+            _pendingDeleteConfirm.delete(charName);
+            delBtn.classList?.remove?.('is-confirm');
+            delBtn.textContent = '删除';
+          }
+        }, 5100);
         return;
       }
-      if (confirmTimer) clearTimeout(confirmTimer);
+      _pendingDeleteConfirm.delete(charName);
       delBtn.disabled = true;
       delBtn.textContent = '删除中…';
       try {
         await deleteZhetianRosterCharacter(charName, win);
+        if (card.style) card.style.display = 'none';
       } finally {
         delBtn.disabled = false;
-        delBtn.classList.remove('is-confirm');
+        delBtn.classList?.remove?.('is-confirm');
         delBtn.textContent = '删除';
       }
     });

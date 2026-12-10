@@ -11,10 +11,10 @@ import {
   BUNDLED_EXTRA_CARDS,
   BUNDLED_ZHETIAN_CARD_ID,
   getBundledExtraCard,
-} from '../../public/core/card-manager.js?v=1.0.2';
-import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.2';
-import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.2';
-import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.2';
+} from '../../public/core/card-manager.js?v=1.0.3';
+import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.3';
+import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.3';
+import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.3';
 import {
   ZHETIAN_UI_PREFS_KEY,
   ZHETIAN_MVU_UPDATE_ENDED_EVENT,
@@ -29,7 +29,7 @@ import {
   enhanceZhetianStoryWindowPreview,
   initZhetianAppCompat,
   closeTopZhetianLayer,
-} from '../../public/compat/zhetian-app-compat.js?v=1.0.2';
+} from '../../public/compat/zhetian-app-compat.js?v=1.0.3';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -697,6 +697,32 @@ test('Case 9: removeCharacterFromZhetianStat & deleteZhetianRosterCharacter clea
   assert.equal(enhanceZhetianRosterDelete(doc.body, fakeWin, doc), 0, 'must not inject duplicate delete button');
   const delBtn = chips.querySelector('[data-zt-compat-del="1"]');
   assert.ok(delBtn, 'delete button must be injected into .zt-chips');
+
+  // Verify live-fallback ("当楼直同步") ghost card is hidden after deletion
+  const storage = createFakeStorage();
+  const ghostWin = {
+    localStorage: storage,
+    SillyTavern: { getContext: () => ({ chatId: 'chat_ghost_1', chat: [] }) },
+    ZTStatusBar: { refresh: () => {}, _debug: () => ({ tab: 'cast' }) },
+    toastr: { success: () => {} },
+  };
+  assert.equal(await deleteZhetianRosterCharacter('路人甲', ghostWin), true);
+  const ghostDoc = createMockDocument(ghostWin);
+  const ghostCard = ghostDoc.createElement('article');
+  ghostCard.classList.add('zt-card');
+  const gBtn = ghostDoc.createElement('button');
+  gBtn.classList.add('zt-card-n');
+  const gB = ghostDoc.createElement('b');
+  gB.textContent = '路人甲';
+  gBtn.appendChild(gB);
+  const gChips = ghostDoc.createElement('div');
+  gChips.classList.add('zt-chips');
+  gChips.textContent = '在场 当楼直同步';
+  ghostCard.appendChild(gBtn);
+  ghostCard.appendChild(gChips);
+  ghostDoc.body.appendChild(ghostCard);
+  assert.equal(enhanceZhetianRosterDelete(ghostDoc.body, ghostWin, ghostDoc), 0);
+  assert.equal(ghostCard.style.display, 'none', 'deleted live-fallback ghost card must be hidden');
 });
 
 test('Case 10: matchZhetianChapterEntry & enhanceZhetianStoryWindowPreview render 3 triggered chapter previews in story window', async () => {

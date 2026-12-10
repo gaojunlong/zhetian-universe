@@ -3,10 +3,10 @@
  * 负责：EJS 模板渲染、世界书激活收集、宏替换、正则过滤、预设编排、深度注入与相邻同角色合并。
  */
 
-import { bus, IFRAME_EVENTS, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.2';
-import { isPresetPlaceholderPrompt } from '../shim/preset-engine.js?v=1.0.2';
-import { deepClone } from '../shim/tavern/formatters.js?v=1.0.2';
-import { repairUpdateVariableBlock, stripStoryNoiseForExtraParser } from './mvu-pipeline.js?v=1.0.2';
+import { bus, IFRAME_EVENTS, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.3';
+import { isPresetPlaceholderPrompt } from '../shim/preset-engine.js?v=1.0.3';
+import { deepClone } from '../shim/tavern/formatters.js?v=1.0.3';
+import { repairUpdateVariableBlock, stripStoryNoiseForExtraParser } from './mvu-pipeline.js?v=1.0.3';
 
 const SEND_RECENT_FLOORS_KEY = 'dl_app_send_recent_floors';
 
