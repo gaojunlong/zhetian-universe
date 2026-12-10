@@ -4,15 +4,15 @@
 import {
   extractReasoningFromText,
   formatMarkdownToHtml,
-} from '../shim/tavern/formatters.js?v=1.0.5';
+} from '../shim/tavern/formatters.js?v=1.0.6';
 import {
   defaultIframePool,
   formatGenDuration,
   formatGenTime,
   hydratePendingFrontendSlots,
   renderHtmlWithFrontendIframes,
-} from './helpers.js?v=1.0.5';
-import { MAX_ACTIVE_IFRAMES } from './iframe-pool.js?v=1.0.5';
+} from './helpers.js?v=1.0.6';
+import { MAX_ACTIVE_IFRAMES } from './iframe-pool.js?v=1.0.6';
 
 export const MAX_RENDERED_DOM_FLOORS = 60;
 

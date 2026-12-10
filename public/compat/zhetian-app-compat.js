@@ -25,6 +25,7 @@ const ZHETIAN_PROTECTED_TOKENS = new Set(['八禁', '神禁', '偶入神禁', '�
 export const ZHETIAN_MAX_RUMORS = 10;
 export const ZHETIAN_MAX_MAILS = 20;
 export const ZHETIAN_MAX_RIPPLES = 12;
+const ZHETIAN_EMPTY_INJURY_RE = /^(?:无|暂无|暂无道伤|无道伤|无负面状态|暂无负面状态|已痊愈|已恢复|已消除|正常|健康|none|null|—|-)$/i;
 const ZHETIAN_DELETED_CAST_KEY = 'zt_compat_deleted_cast_v1';
 const _pendingDeleteConfirm = new Map();
 let _selectedBagCategory = '全部';
@@ -321,6 +322,37 @@ export function compactZhetianStatData(vars) {
       const merged = mergeZhetianEntryList(zj[field]);
       if (merged.length !== zj[field].length || merged.some((v, i) => v !== zj[field][i])) {
         zj[field] = merged;
+        changed = true;
+      }
+    }
+
+    // 清理行囊重宝中数量 <= 0 的普通耗尽品（跳过带 itemId 的 25 件唯一重宝，防止干扰唯一重宝对账）
+    if (zj.行囊重宝 && typeof zj.行囊重宝 === 'object' && !Array.isArray(zj.行囊重宝)) {
+      for (const [k, item] of Object.entries(zj.行囊重宝)) {
+        if (!item || typeof item !== 'object') continue;
+        const hasUniqueId = String(item.itemId || '').trim().length > 0;
+        const qty = Number(item.数量);
+        if (!hasUniqueId && Number.isFinite(qty) && qty <= 0) {
+          delete zj.行囊重宝[k];
+          changed = true;
+        }
+      }
+    }
+
+    // 清洗道伤与负面状态中的占位假词（如 "无" / "暂无道伤" / "已痊愈"）并去重
+    const resState = zj.资源状态;
+    if (resState && Array.isArray(resState.道伤与负面状态) && resState.道伤与负面状态.length > 0) {
+      const rawInj = resState.道伤与负面状态;
+      const seenInj = new Set();
+      const nextInj = [];
+      for (const entry of rawInj) {
+        const s = String(entry ?? '').trim();
+        if (!s || ZHETIAN_EMPTY_INJURY_RE.test(s) || seenInj.has(s)) continue;
+        seenInj.add(s);
+        nextInj.push(s);
+      }
+      if (nextInj.length !== rawInj.length || nextInj.some((v, i) => v !== rawInj[i])) {
+        resState.道伤与负面状态 = nextInj;
         changed = true;
       }
     }

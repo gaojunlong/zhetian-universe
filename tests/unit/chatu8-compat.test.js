@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ExtensionEngine, sanitizeExtId } from '../../public/shim/extension-engine.js?v=1.0.5';
-import { installLocalApiFetchInterceptor, sanitizeImageFolder } from '../../public/core/local-api-proxy.js?v=1.0.5';
-import { installTavernGlobals } from '../../public/shim/tavern/globals-bridge.js?v=1.0.5';
-import { initChatu8AppCompat, closeTopChatu8Layer } from '../../public/compat/chatu8-app-compat.js?v=1.0.5';
+import { ExtensionEngine, sanitizeExtId } from '../../public/shim/extension-engine.js?v=1.0.6';
+import { installLocalApiFetchInterceptor, sanitizeImageFolder } from '../../public/core/local-api-proxy.js?v=1.0.6';
+import { installTavernGlobals } from '../../public/shim/tavern/globals-bridge.js?v=1.0.6';
+import { initChatu8AppCompat, closeTopChatu8Layer } from '../../public/compat/chatu8-app-compat.js?v=1.0.6';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -311,9 +311,9 @@ test('st-chatu8: chatu8-app-compat 导出、分级关闭与 app.js / mobile-comp
     globalThis.document = prevDoc;
   }
 
-  // 检查 app.js 接线与 ?v=1.0.5
+  // 检查 app.js 接线与 ?v=1.0.6
   const appJs = fs.readFileSync(path.join(ROOT_DIR, 'public/app.js'), 'utf8');
-  assert.ok(appJs.includes("from './compat/chatu8-app-compat.js?v=1.0.5'"), 'app.js 必须带 ?v=1.0.5 导入 chatu8-app-compat.js');
+  assert.ok(appJs.includes("from './compat/chatu8-app-compat.js?v=1.0.6'"), 'app.js 必须带 ?v=1.0.6 导入 chatu8-app-compat.js');
   assert.ok(appJs.includes('initChatu8AppCompat({'), 'app.js 启动阶段必须以安全回调调用 initChatu8AppCompat');
   assert.ok(appJs.includes('onQuickBarSync:'), 'app.js 必须向 initChatu8AppCompat 传入 onQuickBarSync 回调');
   assert.ok(appJs.includes('if (closeTopChatu8Layer()) return true;'), 'app.js onBack 必须调用 closeTopChatu8Layer()');

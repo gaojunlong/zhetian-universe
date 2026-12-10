@@ -1,4 +1,4 @@
-import { collectWorkshopIndexFromGlobalVars } from '../core/workshop-tracker.js?v=1.0.5';
+import { collectWorkshopIndexFromGlobalVars } from '../core/workshop-tracker.js?v=1.0.6';
 
 /**
  * 正则管理器 UI（支持管理全部三层正则：全局正则 + 预设正则 + 角色卡/工坊正则）

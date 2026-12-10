@@ -6,7 +6,7 @@
  * 3. 兼容「随AI输出」与「额外模型解析」双模式，以及手动重新解析（自动写回楼层正文并刷新单层渲染）
  */
 
-import { bus, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.5';
+import { bus, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.6';
 
 /** 去掉 JSON 字符串外部的 // 与 /* * / 注释（保留字符串字面量内的斜杠） */
 function stripJsonComments(str) {

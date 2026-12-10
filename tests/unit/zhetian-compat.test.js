@@ -11,10 +11,10 @@ import {
   BUNDLED_EXTRA_CARDS,
   BUNDLED_ZHETIAN_CARD_ID,
   getBundledExtraCard,
-} from '../../public/core/card-manager.js?v=1.0.5';
-import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.5';
-import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.5';
-import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.5';
+} from '../../public/core/card-manager.js?v=1.0.6';
+import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.6';
+import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.6';
+import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.6';
 import {
   ZHETIAN_UI_PREFS_KEY,
   ZHETIAN_MVU_UPDATE_ENDED_EVENT,
@@ -31,7 +31,7 @@ import {
   enhanceZhetianBagCategories,
   initZhetianAppCompat,
   closeTopZhetianLayer,
-} from '../../public/compat/zhetian-app-compat.js?v=1.0.5';
+} from '../../public/compat/zhetian-app-compat.js?v=1.0.6';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -630,6 +630,29 @@ test('Case 8: mergeZhetianEntryList & compactZhetianStatData merge same-origin s
   assert.equal(bloatVars.stat_data.因果.酝酿余波.length, 12);
   assert.equal(bloatVars.stat_data.因果.酝酿余波[0].id, 'RP-4');
   assert.equal(compactZhetianStatData(bloatVars), false, 'bloat compaction must be idempotent');
+
+  // Verify zero-qty non-unique bag cleanup & placeholder injury scrubbing (keeping unique itemId intact)
+  const cleanVars = {
+    stat_data: {
+      主角: {
+        行囊重宝: {
+          疗伤小丹: { itemId: '', 品阶: '凡', 形态: '消耗品', 数量: 0 },
+          绿铜块: { itemId: 'ZT-ITEM-02', 品阶: '仙珍', 形态: '残片', 数量: 0 },
+          源石块: { itemId: '', 品阶: '凡', 形态: '消耗品', 数量: 3 },
+        },
+        资源状态: {
+          神力或精气: 90,
+          道伤与负面状态: ['暂无道伤', '无', '轻度雷劫反噬', '轻度雷劫反噬', '已痊愈'],
+        },
+      },
+    },
+  };
+  assert.equal(compactZhetianStatData(cleanVars), true);
+  assert.equal(cleanVars.stat_data.主角.行囊重宝['疗伤小丹'], undefined, 'depleted ordinary item must be removed');
+  assert.ok(cleanVars.stat_data.主角.行囊重宝['绿铜块'], 'unique item with itemId must NOT be removed');
+  assert.equal(cleanVars.stat_data.主角.行囊重宝['源石块'].数量, 3);
+  assert.deepEqual(cleanVars.stat_data.主角.资源状态.道伤与负面状态, ['轻度雷劫反噬']);
+  assert.equal(compactZhetianStatData(cleanVars), false, 'cleanup must be idempotent');
 });
 
 test('Case 9: removeCharacterFromZhetianStat & deleteZhetianRosterCharacter cleanly remove character from active/roster/encounters and refresh UI', async () => {
