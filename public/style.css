@@ -1,9 +1,9 @@
 /* 「斗罗宇宙」主样式入口（P2 模块化拆分，保持原始层叠顺序 100% 一致） */
-@import url('./styles/base-layout.css?v=1.0.3');
-@import url('./styles/editors.css?v=1.0.3');
-@import url('./styles/chat-content.css?v=1.0.3');
-@import url('./styles/mobile-compat.css?v=1.0.3');
-@import url('./styles/floors-and-tools.css?v=1.0.3');
+@import url('./styles/base-layout.css?v=1.0.4');
+@import url('./styles/editors.css?v=1.0.4');
+@import url('./styles/chat-content.css?v=1.0.4');
+@import url('./styles/mobile-compat.css?v=1.0.4');
+@import url('./styles/floors-and-tools.css?v=1.0.4');
 
 /* 创意工坊来源标签 */
 .dl-ws-badge {

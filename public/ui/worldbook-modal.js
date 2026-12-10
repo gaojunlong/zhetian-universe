@@ -2,9 +2,9 @@
  * 世界书编辑弹窗模块（解耦自 app.js）
  */
 
-import { bus, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.3';
-import { escapeHtml } from '../app/helpers.js?v=1.0.3';
-import { collectWorkshopIndexFromGlobalVars } from '../core/workshop-tracker.js?v=1.0.3';
+import { bus, TAVERN_EVENTS } from '../shim/event-bus.js?v=1.0.4';
+import { escapeHtml } from '../app/helpers.js?v=1.0.4';
+import { collectWorkshopIndexFromGlobalVars } from '../core/workshop-tracker.js?v=1.0.4';
 
 function debounce(fn, wait = 120) {
   let timer = null;

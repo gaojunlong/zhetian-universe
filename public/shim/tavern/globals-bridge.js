@@ -1,21 +1,21 @@
 /**
  * SillyTavern / JS-Slash-Runner 4.12.2 全局对象桥接（window.TavernHelper / window.SillyTavern / 第三方插件兼容）
  */
-import { bus, TAVERN_EVENTS } from '../event-bus.js?v=1.0.3';
-import { kvStore } from '../../core/storage-idb.js?v=1.0.3';
-import { SlashCommandParser } from '../../scripts/slash-commands/SlashCommandParser.js?v=1.0.3';
+import { bus, TAVERN_EVENTS } from '../event-bus.js?v=1.0.4';
+import { kvStore } from '../../core/storage-idb.js?v=1.0.4';
+import { SlashCommandParser } from '../../scripts/slash-commands/SlashCommandParser.js?v=1.0.4';
 import {
   isPresetNormalPrompt,
   isPresetPlaceholderPrompt,
   isPresetSystemPrompt,
-} from '../preset-engine.js?v=1.0.3';
+} from '../preset-engine.js?v=1.0.4';
 import {
   deepClone,
   deepMerge,
   normalizeTavernRegex,
   formatMarkdownToHtml,
   replaceFrontendHtmlBlocksWithPlaceholders,
-} from './formatters.js?v=1.0.3';
+} from './formatters.js?v=1.0.4';
 
 function installDouluoHostDomCompat(win) {
   if (!win || typeof win !== 'object' || win.__dlHostDomCompatInstalled) return;

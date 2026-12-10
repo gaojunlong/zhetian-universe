@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url';
 import {
   NYBAGU_EXT_ID,
   syncNyBaguProtectedXmlTags,
-} from '../../public/compat/nybagu-app-compat.js?v=1.0.3';
-import { installLocalApiFetchInterceptor } from '../../public/core/local-api-proxy.js?v=1.0.3';
-import { LlmClient, STREAM_IDLE_TIMEOUT_MS } from '../../public/core/llm-client.js?v=1.0.3';
-import { LazyWorldbookEngine } from '../../public/shim/worldbook-engine.js?v=1.0.3';
-import { kvStore } from '../../public/core/storage-idb.js?v=1.0.3';
+} from '../../public/compat/nybagu-app-compat.js?v=1.0.4';
+import { installLocalApiFetchInterceptor } from '../../public/core/local-api-proxy.js?v=1.0.4';
+import { LlmClient, STREAM_IDLE_TIMEOUT_MS } from '../../public/core/llm-client.js?v=1.0.4';
+import { LazyWorldbookEngine } from '../../public/shim/worldbook-engine.js?v=1.0.4';
+import { kvStore } from '../../public/core/storage-idb.js?v=1.0.4';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');

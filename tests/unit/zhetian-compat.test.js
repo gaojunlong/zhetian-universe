@@ -11,10 +11,10 @@ import {
   BUNDLED_EXTRA_CARDS,
   BUNDLED_ZHETIAN_CARD_ID,
   getBundledExtraCard,
-} from '../../public/core/card-manager.js?v=1.0.3';
-import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.3';
-import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.3';
-import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.3';
+} from '../../public/core/card-manager.js?v=1.0.4';
+import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.4';
+import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.4';
+import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.4';
 import {
   ZHETIAN_UI_PREFS_KEY,
   ZHETIAN_MVU_UPDATE_ENDED_EVENT,
@@ -29,7 +29,7 @@ import {
   enhanceZhetianStoryWindowPreview,
   initZhetianAppCompat,
   closeTopZhetianLayer,
-} from '../../public/compat/zhetian-app-compat.js?v=1.0.3';
+} from '../../public/compat/zhetian-app-compat.js?v=1.0.4';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');

@@ -1,10 +1,10 @@
 /**
  * 主应用纯工具与 UI 辅助函数（Toast、防抖、耗时格式化、前端 HTML 沙箱 iframe 渲染与视口池化接入）
  */
-import { kvStore } from '../core/storage-idb.js?v=1.0.3';
-import { DEFAULT_CARD_ID, getCardStoragePrefix } from '../core/card-manager.js?v=1.0.3';
-import { extractFrontendHtmlBlocks } from '../shim/tavern/formatters.js?v=1.0.3';
-import { defaultIframePool } from './iframe-pool.js?v=1.0.3';
+import { kvStore } from '../core/storage-idb.js?v=1.0.4';
+import { DEFAULT_CARD_ID, getCardStoragePrefix } from '../core/card-manager.js?v=1.0.4';
+import { extractFrontendHtmlBlocks } from '../shim/tavern/formatters.js?v=1.0.4';
+import { defaultIframePool } from './iframe-pool.js?v=1.0.4';
 
 export { extractFrontendHtmlBlocks, defaultIframePool };
 
