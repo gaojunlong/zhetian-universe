@@ -27,6 +27,136 @@ export const ZHETIAN_MAX_MAILS = 20;
 export const ZHETIAN_MAX_RIPPLES = 12;
 const ZHETIAN_DELETED_CAST_KEY = 'zt_compat_deleted_cast_v1';
 const _pendingDeleteConfirm = new Map();
+let _selectedBagCategory = '全部';
+
+export const ZHETIAN_BAG_CATEGORIES = Object.freeze([
+  '器兵重宝',
+  '灵药宝液',
+  '经卷玉简',
+  '源石灵材',
+  '消耗杂项',
+]);
+
+/**
+ * 按物品名、形态与描述将行囊重宝归类为 5 大修真类别（不改动 stat_data 原数据结构，100% 兼容 ZOD 校验）
+ */
+export function classifyZhetianBagItem(name, formText = '', descText = '') {
+  const n = String(name || '').trim();
+  const f = String(formText || '').trim();
+  const d = String(descText || '').trim();
+  const all = `${n} ${f} ${d}`;
+
+  if (/孤本载体/.test(f) || /经文|古经|残卷|残页|玉简|天书|真解|图谱|石碑|摹本|心得|秘诀|骨书|骨块|榜/.test(n)) {
+    return '经卷玉简';
+  }
+  if (/整株|种子|果实|药液/.test(f) || /不死药|神药|圣药|圣果|丹果|仙丹|丹药|神液|宝液|神浆|神泉|真血|宝血|茶树|茶心|灵草|灵株/.test(n)) {
+    return '灵药宝液';
+  }
+  if (/神源|仙源|封身.*源|异种.*源|源石|源块|源母|仙金|神金|母气|源根|神料|矿石|玄铁|灵材/.test(n)) {
+    return '源石灵材';
+  }
+  if (/整器|残片/.test(f) || /鼎|钟|塔|罐|剑|刀|枪|戟|斧|印|镜|甲|幡|图|镯|琢|瓶|炉|舟|船|棺|箱|骨|兵|器|符/.test(n)) {
+    return '器兵重宝';
+  }
+  if (/消耗品/.test(f) || /丹|液|血|果|药/.test(all)) {
+    return /消耗品/.test(f) ? '消耗杂项' : '灵药宝液';
+  }
+  return '消耗杂项';
+}
+
+export function enhanceZhetianBagCategories(rootEl, doc = typeof document !== 'undefined' ? document : null) {
+  if (!rootEl || !doc) return false;
+  const treasureSec = rootEl.querySelector?.('[data-inner-relic="treasure"]');
+  if (!treasureSec) return false;
+
+  const items = Array.from(treasureSec.querySelectorAll?.('.zt-bag-item') || []);
+  if (items.length <= 1) return false;
+
+  const sig = items.map((el) => String(el.querySelector?.('b')?.textContent || '').trim()).join('|');
+  const existingBar = treasureSec.querySelector?.('.zt-compat-bag-tabs');
+  if (existingBar && existingBar.getAttribute?.('data-zt-bag-sig') === sig) {
+    return false;
+  }
+  if (existingBar && typeof existingBar.remove === 'function') {
+    existingBar.remove();
+  }
+
+  const counts = new Map();
+  for (const cat of ZHETIAN_BAG_CATEGORIES) counts.set(cat, 0);
+
+  for (const item of items) {
+    const name = String(item.querySelector?.('b')?.textContent || '').trim();
+    const rowText = String(item.querySelector?.('.zt-row')?.textContent || '');
+    const descText = String(item.querySelector?.('.zt-dim')?.textContent || '');
+    const cat = classifyZhetianBagItem(name, rowText, descText);
+    item.setAttribute?.('data-zt-bag-cat', cat);
+    counts.set(cat, (counts.get(cat) || 0) + 1);
+
+    const row = item.querySelector?.('.zt-row');
+    if (row && !row.querySelector?.('.zt-compat-bag-tag')) {
+      const tag = doc.createElement('span');
+      if (tag.classList?.add) tag.classList.add('zt-compat-bag-tag');
+      else tag.className = 'zt-compat-bag-tag';
+      tag.textContent = cat;
+      row.appendChild(tag);
+    }
+  }
+
+  const activeCats = ZHETIAN_BAG_CATEGORIES.filter((c) => (counts.get(c) || 0) > 0);
+  if (activeCats.length <= 1) return false;
+  if (_selectedBagCategory !== '全部' && !activeCats.includes(_selectedBagCategory)) {
+    _selectedBagCategory = '全部';
+  }
+
+  const bar = doc.createElement('div');
+  if (bar.classList?.add) bar.classList.add('zt-compat-bag-tabs');
+  else bar.className = 'zt-compat-bag-tabs';
+  bar.setAttribute('data-zt-bag-sig', sig);
+
+  const tabBtns = [];
+  const applyFilter = (cat) => {
+    _selectedBagCategory = cat;
+    for (const b of tabBtns) {
+      const isOn = b.getAttribute?.('data-cat') === cat;
+      if (b.classList?.toggle) b.classList.toggle('is-active', isOn);
+      b.setAttribute?.('aria-pressed', isOn ? 'true' : 'false');
+    }
+    for (const item of items) {
+      const itemCat = item.getAttribute?.('data-zt-bag-cat') || '';
+      const show = cat === '全部' || itemCat === cat;
+      if (item.style) item.style.display = show ? '' : 'none';
+      else item.hidden = !show;
+    }
+  };
+
+  for (const cat of ['全部', ...activeCats]) {
+    const cnt = cat === '全部' ? items.length : (counts.get(cat) || 0);
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    if (btn.classList?.add) btn.classList.add('zt-compat-bag-tab');
+    else btn.className = 'zt-compat-bag-tab';
+    btn.setAttribute('data-cat', cat);
+    btn.textContent = `${cat} ${cnt}`;
+    btn.addEventListener('click', (ev) => {
+      ev.preventDefault?.();
+      ev.stopPropagation?.();
+      applyFilter(cat);
+    });
+    bar.appendChild(btn);
+    tabBtns.push(btn);
+  }
+
+  const firstItem = items[0];
+  const container = firstItem?.parentElement || firstItem?.parentNode || treasureSec;
+  if (firstItem && typeof container.insertBefore === 'function') {
+    container.insertBefore(bar, firstItem);
+  } else {
+    container.appendChild(bar);
+  }
+
+  applyFilter(_selectedBagCategory);
+  return true;
+}
 
 function getZhetianChatScopeKey(win) {
   try {
@@ -1048,9 +1178,12 @@ export function initZhetianAppCompat({
       uiTimer = null;
       try {
         const ztRoot = doc.querySelector?.('#zt-root.zt-open, .zt-sb.zt-layer.zt-open');
-        if (ztRoot) enhanceZhetianRosterDelete(ztRoot, win, doc);
+        if (ztRoot) {
+          enhanceZhetianRosterDelete(ztRoot, win, doc);
+          enhanceZhetianBagCategories(ztRoot, doc);
+        }
       } catch (err) {
-        console.warn('[ZhetianCompat] 名册删除按钮注入失败:', err);
+        console.warn('[ZhetianCompat] 名册删除/行囊分类注入失败:', err);
       }
       try {
         const swDlg = doc.querySelector?.('dialog.zt-story-diagnostics[open], .zt-story-diagnostics[open]');

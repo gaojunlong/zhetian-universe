@@ -2,7 +2,7 @@
  * 轻量级「用户设定（人设）」管理弹窗（挂载于快捷栏「脚本」之前）
  */
 
-import { escapeHtml } from '../app/helpers.js?v=1.0.4';
+import { escapeHtml } from '../app/helpers.js?v=1.0.5';
 
 function debounce(fn, wait = 180) {
   let timer = null;

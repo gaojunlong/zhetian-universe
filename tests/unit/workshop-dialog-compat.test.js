@@ -5,7 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-import { installTavernGlobals } from '../../public/shim/tavern/globals-bridge.js?v=1.0.4';
+import { installTavernGlobals } from '../../public/shim/tavern/globals-bridge.js?v=1.0.5';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 

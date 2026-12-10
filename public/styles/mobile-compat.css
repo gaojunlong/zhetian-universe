@@ -2278,3 +2278,45 @@ dialog.zt-story-diagnostics,
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+/* 源与重宝匣：行囊物品自动分类筛选栏 */
+#zt-root .zt-compat-bag-tabs,
+.zt-sb .zt-compat-bag-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+#zt-root .zt-compat-bag-tab,
+.zt-sb .zt-compat-bag-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 106, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--zt-dim, #b8b2a2);
+  font-size: 0.78em;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+#zt-root .zt-compat-bag-tab.is-active,
+.zt-sb .zt-compat-bag-tab.is-active {
+  border-color: var(--zt-gold, #d8b56c);
+  background: rgba(216, 181, 108, 0.18);
+  color: var(--zt-gold, #f0d38c);
+  font-weight: 600;
+}
+#zt-root .zt-compat-bag-tag,
+.zt-sb .zt-compat-bag-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(212, 175, 106, 0.28);
+  background: rgba(216, 181, 108, 0.08);
+  color: var(--zt-gold, #d8b56c);
+  font-size: 0.72em;
+  margin-left: auto;
+}

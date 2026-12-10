@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { bus, TAVERN_EVENTS } from '../../public/shim/event-bus.js?v=1.0.4';
-import { installTavernGlobals } from '../../public/shim/tavern/globals-bridge.js?v=1.0.4';
-import { installLocalApiFetchInterceptor } from '../../public/core/local-api-proxy.js?v=1.0.4';
-import { ExtensionEngine } from '../../public/shim/extension-engine.js?v=1.0.4';
-import { initTwintailAppCompat, closeTopTwintailLayer } from '../../public/compat/twintail-app-compat.js?v=1.0.4';
-import { initQuickBar } from '../../public/app/quick-bar.js?v=1.0.4';
+import { bus, TAVERN_EVENTS } from '../../public/shim/event-bus.js?v=1.0.5';
+import { installTavernGlobals } from '../../public/shim/tavern/globals-bridge.js?v=1.0.5';
+import { installLocalApiFetchInterceptor } from '../../public/core/local-api-proxy.js?v=1.0.5';
+import { ExtensionEngine } from '../../public/shim/extension-engine.js?v=1.0.5';
+import { initTwintailAppCompat, closeTopTwintailLayer } from '../../public/compat/twintail-app-compat.js?v=1.0.5';
+import { initQuickBar } from '../../public/app/quick-bar.js?v=1.0.5';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -617,8 +617,8 @@ test('twintail v5.3.0 [批次B]: quick-bar 防 #tt-ext-menu-item 重复渲染与
 test('twintail v5.3.0 [批次B]: app.js 返回键接线顺序与 mobile-compat.css 静态规则检查', () => {
   const appJs = fs.readFileSync(path.join(ROOT_DIR, 'public/app.js'), 'utf8');
   assert.ok(
-    appJs.includes("import { initTwintailAppCompat, closeTopTwintailLayer } from './compat/twintail-app-compat.js?v=1.0.4';"),
-    'app.js 必须带 ?v=1.0.4 导入 twintail-app-compat.js'
+    appJs.includes("import { initTwintailAppCompat, closeTopTwintailLayer } from './compat/twintail-app-compat.js?v=1.0.5';"),
+    'app.js 必须带 ?v=1.0.5 导入 twintail-app-compat.js'
   );
   assert.ok(
     appJs.includes('initTwintailAppCompat({') && appJs.includes('onQuickBarSync: syncScriptBarVisibilitySafe'),

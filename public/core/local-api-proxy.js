@@ -1,12 +1,12 @@
-import { isNativeAndroid, shouldBypassServerUploadFallback } from './platform.js?v=1.0.4';
-import { kvStore } from './storage-idb.js?v=1.0.4';
+import { isNativeAndroid, shouldBypassServerUploadFallback } from './platform.js?v=1.0.5';
+import { kvStore } from './storage-idb.js?v=1.0.5';
 import {
   MVU_HOT_WINDOW_FLOORS,
   coldVarsStore,
   archiveColdMvuFloorsAsync,
   saveChatChunkedAsync,
   hydrateFullChatRecordAsync,
-} from './chat-cold-store.js?v=1.0.4';
+} from './chat-cold-store.js?v=1.0.5';
 /**
  * 独立本地 API Fetch 拦截层（解耦自 tavern-shim.js）
  * 负责拦截并路由 /version、/api/chats/export、/api/worldinfo/get、

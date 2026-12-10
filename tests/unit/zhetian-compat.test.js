@@ -11,10 +11,10 @@ import {
   BUNDLED_EXTRA_CARDS,
   BUNDLED_ZHETIAN_CARD_ID,
   getBundledExtraCard,
-} from '../../public/core/card-manager.js?v=1.0.4';
-import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.4';
-import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.4';
-import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.4';
+} from '../../public/core/card-manager.js?v=1.0.5';
+import { CARD_IMPORT_ENABLED } from '../../public/ui/card-modal.js?v=1.0.5';
+import { KNOWN_PLUGIN_IDB_NAMES } from '../../public/core/full-backup.js?v=1.0.5';
+import { TavernShimRuntime } from '../../public/shim/tavern-shim.js?v=1.0.5';
 import {
   ZHETIAN_UI_PREFS_KEY,
   ZHETIAN_MVU_UPDATE_ENDED_EVENT,
@@ -27,9 +27,11 @@ import {
   matchZhetianChapterEntry,
   enhanceZhetianRosterDelete,
   enhanceZhetianStoryWindowPreview,
+  classifyZhetianBagItem,
+  enhanceZhetianBagCategories,
   initZhetianAppCompat,
   closeTopZhetianLayer,
-} from '../../public/compat/zhetian-app-compat.js?v=1.0.4';
+} from '../../public/compat/zhetian-app-compat.js?v=1.0.5';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -779,4 +781,40 @@ test('Case 10: matchZhetianChapterEntry & enhanceZhetianStoryWindowPreview rende
 
   const renderedAgain = await enhanceZhetianStoryWindowPreview(dlg, fakeWin, doc);
   assert.equal(renderedAgain, false, 'same chapter signature must not re-render');
+});
+
+test('Case 11: classifyZhetianBagItem & enhanceZhetianBagCategories categorize bag items into 5 cultivation tabs and filter cleanly', () => {
+  assert.equal(classifyZhetianBagItem('吞天魔罐', '整器 ×1'), '器兵重宝');
+  assert.equal(classifyZhetianBagItem('荒古九妙不死果', '果实 ×2'), '灵药宝液');
+  assert.equal(classifyZhetianBagItem('原始真解·神引篇骨块', '孤本载体 ×1'), '经卷玉简');
+  assert.equal(classifyZhetianBagItem('太古天命神源母石', '消耗品 ×1'), '源石灵材');
+  assert.equal(classifyZhetianBagItem('普通干粮', '消耗品 ×5'), '消耗杂项');
+
+  const doc = createMockDocument({});
+  const sec = doc.createElement('section');
+  sec.setAttribute('data-inner-relic', 'treasure');
+  for (const [name, form] of [
+    ['吞天魔罐', '整器 ×1'],
+    ['九妙不死果', '果实 ×2'],
+    ['源天书银书', '孤本载体 ×1'],
+  ]) {
+    const it = doc.createElement('div');
+    it.classList.add('zt-bag-item');
+    const row = doc.createElement('div');
+    row.classList.add('zt-row');
+    const b = doc.createElement('b');
+    b.textContent = name;
+    const sp = doc.createElement('span');
+    sp.textContent = form;
+    row.appendChild(b);
+    row.appendChild(sp);
+    it.appendChild(row);
+    sec.appendChild(it);
+  }
+  doc.body.appendChild(sec);
+
+  assert.equal(enhanceZhetianBagCategories(doc.body, doc), true);
+  const tabs = sec.querySelectorAll('.zt-compat-bag-tab');
+  assert.equal(tabs.length, 4, 'must render 全部 + 3 non-empty categories');
+  assert.equal(enhanceZhetianBagCategories(doc.body, doc), false, 'same bag signature must be idempotent');
 });

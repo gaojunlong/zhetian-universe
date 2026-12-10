@@ -23,7 +23,7 @@ import {
   CHAT_CHUNK_PREFIX,
   extractChatPreviewSnippet,
   extractChatRecordSummary,
-} from './storage-idb.js?v=1.0.4';
+} from './storage-idb.js?v=1.0.5';
 
 export const CHAT_CHUNK_SIZE = 50;
 export const MVU_HOT_WINDOW_FLOORS = 30;
