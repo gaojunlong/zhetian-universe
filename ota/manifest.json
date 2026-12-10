@@ -1,0 +1,13 @@
+{
+  "webVersion": "1.0.6",
+  "webBuild": "",
+  "webBundleUrl": "web-bundle-v1.0.6-20261210125759.zip",
+  "webBundleSha256": "003b3b794f2e8752e96db87f8100c2c1cab24e54f7e57eb3e9bf040ebc5cabad",
+  "webBundleSize": 8874942,
+  "apkVersionCode": 1,
+  "apkVersionName": "1.0.0",
+  "apkUrl": "https://github.com/gaojunlong/zhetian-universe/releases/download/v1.0.0/zhetian-universe-v1.0.0.apk",
+  "notes": "遮天宇宙 独立版 v1.0.6 在线热更新",
+  "updatedAt": "2026-12-10T12:58:00Z",
+  "minApkVersionCode": 1
+}
